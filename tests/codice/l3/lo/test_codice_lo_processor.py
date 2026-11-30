@@ -213,7 +213,7 @@ class TestCodiceLoProcessor(unittest.TestCase):
             si_partial_density=np.arange(5),
             heplusplus_partial_density=np.arange(5),
             hplus_partial_density=np.arange(5),
-            codice_flags=np.zeros(1, np.uint16),
+            codice_flags=np.array([1, 2, 3, 4, 5]),
         )
 
         dependency = CodiceLoL3aRatiosDependencies(data)
@@ -262,7 +262,8 @@ class TestCodiceLoProcessor(unittest.TestCase):
         np.testing.assert_array_almost_equal(
             ratios_data_product.felo_to_fehi_ratio, np.array([5 / 2, 12 / 11])
         )
-        np.testing.assert_array_almost_equal(ratios_data_product.codice_flags, data.codice_flags)
+        self.assertEqual(len(ratios_data_product.epoch), len(ratios_data_product.codice_flags))
+        np.testing.assert_array_almost_equal(ratios_data_product.codice_flags, [3, 5])
 
     def test_process_ratios_calculate_abundance_ratios_using_safe_divide(self):
         now = datetime.now()
@@ -282,7 +283,7 @@ class TestCodiceLoProcessor(unittest.TestCase):
             si_partial_density=np.arange(3),
             heplusplus_partial_density=np.arange(3),
             hplus_partial_density=np.arange(3),
-            codice_flags=np.zeros(1, np.uint16),
+            codice_flags=np.array([0, 1, 1]),
         )
 
         dependency = CodiceLoL3aRatiosDependencies(data)
@@ -311,6 +312,7 @@ class TestCodiceLoProcessor(unittest.TestCase):
         np.testing.assert_array_almost_equal(
             ratios_data_product.felo_to_fehi_ratio, np.array([np.nan])
         )
+        np.testing.assert_array_almost_equal(ratios_data_product.codice_flags, [1])
 
     def test_process_abundances_calculates_abundance_ratios(self):
         now = datetime.now()
@@ -354,7 +356,7 @@ class TestCodiceLoProcessor(unittest.TestCase):
             si_partial_density=np.arange(5),
             heplusplus_partial_density=np.arange(5),
             hplus_partial_density=np.arange(5),
-            codice_flags=np.zeros(1, np.uint16),
+            codice_flags=np.array([0, 0, 0, 1, 2]),
         )
 
         dependency = CodiceLoL3aRatiosDependencies(data)
@@ -402,9 +404,10 @@ class TestCodiceLoProcessor(unittest.TestCase):
                 ]
             ),
         )
-        np.testing.assert_array_almost_equal(
-            abundances_data_product.codice_flags, data.codice_flags
+        self.assertEqual(
+            len(abundances_data_product.epoch), len(abundances_data_product.codice_flags)
         )
+        np.testing.assert_array_almost_equal(abundances_data_product.codice_flags, [0, 3])
 
     def test_process_abundances_uses_safe_divide(self):
 
@@ -450,6 +453,7 @@ class TestCodiceLoProcessor(unittest.TestCase):
             abundances_data_product.carbon_charge_state_distribution,
             np.array([[np.nan, np.nan, np.nan]]),
         )
+        np.testing.assert_array_almost_equal(abundances_data_product.codice_flags, [0])
 
     @patch(f"{MODULE}.CodiceLoL3aDirectEventsDependencies.fetch_dependencies")
     @patch(f"{MODULE}.CodiceLoProcessor.process_l3a_direct_event_data_product")
