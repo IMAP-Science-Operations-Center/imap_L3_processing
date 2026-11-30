@@ -615,4 +615,5 @@ codice_flags:
     Each bit corresponds to a specific potential concern. See release notes for details.
     Bit 0: gain test in progress (propagated from level 2)
     Bit 1: MCP current mitigation active (propagated from level 2)
+    Bit 3: HK data missing (propagated from level 2)
     Other bits are reserved.

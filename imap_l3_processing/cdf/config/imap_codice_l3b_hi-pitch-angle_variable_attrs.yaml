@@ -423,4 +423,5 @@ codice_flags:
     Bit 0: gain test in progress (propagated from level 2)
     Bit 1: MCP current mitigation active (propagated from level 2)
     Bit 2: preliminary MAG L1D used for magnetic field direction instead of the nominal MAG L2 product.
+    Bit 3: HK data missing (propagated from level 2)
     Other bits are reserved.
