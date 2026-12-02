@@ -9,6 +9,10 @@ from imap_l3_processing.codice.l3.lo.constants import (
     CODICE_LO_NUM_AZIMUTH_BINS,
     CODICE_LO_NUM_ESA_STEPS,
     CODICE_LO_NUM_SPIN_SECTORS,
+    CODICE_LO_SPIN_PULSE_CORRECTION_END,
+    CODICE_LO_SPIN_PULSE_FIRST_CORRECTION_DEGREES,
+    CODICE_LO_SPIN_PULSE_SECOND_CORRECTION_DEGREES,
+    CODICE_LO_SPIN_PULSE_SECOND_CORRECTION_START,
     CONSTANT_C_FROM_INSTRUMENT_TEAM,
     CONVERSION_CONSTANT_K,
     ELEVATION_STEP_SIZE,
@@ -46,6 +50,20 @@ def calculate_partial_densities(
         * np.sqrt(esa_steps[np.newaxis, :, np.newaxis])
         * np.sqrt(mass_per_charge),
         axis=(1, 2),
+    )
+
+
+def calculate_spin_pulse_phase_correction(epochs: np.ndarray) -> np.ndarray:
+    return np.select(
+        [
+            epochs < CODICE_LO_SPIN_PULSE_SECOND_CORRECTION_START,
+            epochs < CODICE_LO_SPIN_PULSE_CORRECTION_END,
+        ],
+        [
+            CODICE_LO_SPIN_PULSE_FIRST_CORRECTION_DEGREES,
+            CODICE_LO_SPIN_PULSE_SECOND_CORRECTION_DEGREES,
+        ],
+        default=0.0,
     )
 
 
