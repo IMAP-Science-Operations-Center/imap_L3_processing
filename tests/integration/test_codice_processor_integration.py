@@ -252,3 +252,10 @@ class CodiceProcessorIntegration(unittest.TestCase):
                 "imap_codice_l3b_hi-pitch-angle_20260120_v001.cdf"
             ).construct_path()
             self.assertTrue(expected_output_path.exists())
+
+            with CDF(str(expected_output_path), readonly=True) as cdf:
+                corrected_spin_angle_note = (
+                    "Calculated from spin angles corrected for the early spacecraft spin pulse."
+                )
+                self.assertEqual(corrected_spin_angle_note, cdf["pitch_angle"].attrs["VAR_NOTES"])
+                self.assertEqual(corrected_spin_angle_note, cdf["gyrophase"].attrs["VAR_NOTES"])

@@ -47,13 +47,14 @@ Since the correction can change within a daily file, the DPS spin angles, and so
 - `imap_l3_processing/codice/l3/lo/codice_lo_processor.py`: imports the function from the shared module.
 - `imap_l3_processing/codice/l3/hi/codice_hi_processor.py`: `process_l3b` builds per-epoch corrected DPS spin angles and per-epoch particle look directions.
 - `imap_l3_processing/cdf/config/imap_codice_l3b_hi-pitch-angle_variable_attrs.yaml`: `VAR_NOTES` on `pitch_angle` and `gyrophase`.
+- `imap_l3_processing/cdf/config/imap_codice_l3b_global_cdf_attrs.yaml`: the major version 2 `MODS` entries for `hi-pitch-angle` and for the `lo_3d_distribution` anchor (the #249 Lo products) also describe the spin-pulse correction.
 
 ### Tests
 
 - `tests/codice/test_spin_pulse_correction.py` (new): receives the moved correction test.
 - `tests/codice/l3/lo/science/test_codice_lo_calculations.py`: loses the moved test and its import.
 - `tests/codice/l3/hi/test_codice_hi_processor.py` (`test_process_l3b_with_mocks`)
-- `tests/integration/test_codice_processor_integration.py` (`test_codice_hi_pitch_angle`)
+- `tests/integration/test_codice_processor_integration.py` (`test_codice_hi_pitch_angle`, `test_codice_lo_3d_distributions`)
 
 ## Phase summary
 
@@ -61,7 +62,7 @@ Since the correction can change within a daily file, the DPS spin angles, and so
 |---|---|---|
 | 1 | [Spin-pulse phase correction is shared by CoDICE Lo and Hi](phase-1-shared-spin-pulse-phase-correction.md) | Move the #249 lookup and constants to `imap_l3_processing/codice/spin_pulse_correction.py`; Lo keeps its behavior. |
 | 2 | [Hi L3b pitch angles use per-epoch corrected spin angles](phase-2-hi-l3b-pitch-angles-use-corrected-spin-angles.md) | `process_l3b` subtracts each epoch's correction before shifting to DPS, and computes pitch angle and gyrophase from that epoch's look directions. |
-| 3 | [Hi L3b CDF notes the spin-pulse correction](phase-3-hi-l3b-cdf-notes-spin-pulse-correction.md) | `pitch_angle` and `gyrophase` carry a `VAR_NOTES` saying they come from corrected spin angles. |
+| 3 | [Hi L3b CDF notes the spin-pulse correction](phase-3-hi-l3b-cdf-notes-spin-pulse-correction.md) | `pitch_angle` and `gyrophase` carry a `VAR_NOTES` saying they come from corrected spin angles, and the major version 2 `MODS` entries of both the Hi pitch-angle and the #249 Lo 3d-distribution products describe the correction alongside the flag pass-through. |
 
 ## Dependency graph
 
@@ -91,6 +92,7 @@ Phase 3  hi-l3b-cdf-notes-spin-pulse-correction
 - **Look-direction shape.** `get_sector_unit_vectors` (HIT's `sectored_products_algorithms.py`) already broadcasts a 3D `(epoch, elevation, spin_sector)` spin-angle array against the 1D elevation array, returning `(epoch, elevation, spin_sector, 3)`. It is reused as is; only the transpose in the processor changes from `(1, 0, 2)` to `(0, 2, 1, 3)`.
 - **Integration fixture:** `imap_codice_l2_hi-sectored_20260120_v003.cdf` has 145 epochs on 2026-01-20, all in the first period. Its L2 `spin_angle` is NRV with shape `(12 spin sectors, 12 elevations)`.
 - **`VAR_NOTES` text** follows #249 DRIFT §5: say the angles are corrected, without degrees or times.
+- **`MODS`.** The correction ships in the same major version 2 (Dec. 2, 2026) as the quality-flag pass-through, so it extends that one entry instead of adding a major version 3 entry. The same goes for the four Lo 3d-distribution products from #249: their shared `lo_3d_distribution` anchor's entry gains the correction, the record-varying `spin_angle`, and the sector-index `spin_angle_label`. The Lo change is folded into this card at the user's request.
 - **Branch.** The #249 commits (`4a8c7b78`, `dd77d9b2`, `fb592212`) are on `3612-codice-spin-angle-offset` and not yet on `main`. This plan builds on them.
 
 ## Doc references

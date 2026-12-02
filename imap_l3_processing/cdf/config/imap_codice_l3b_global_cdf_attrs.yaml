@@ -5,12 +5,16 @@ imap_codice_l3b_hi-pitch-angle:
   MODS:
     - >-
       Major version 2, Dec. 2, 2026 - Pass through quality flags from level 2.
+      Correct spin angles for the early spacecraft spin pulse before calculating pitch angle and gyrophase.
 
 
 lo_3d_distribution: &lo_3d_distribution
   Data_level: "3b"
   MODS:
-    - Major version 2, Dec. 2, 2026 - Add codice_flags variable, passed through from L3a direct events.
+    - >-
+      Major version 2, Dec. 2, 2026 - Add codice_flags variable, passed through from L3a direct events.
+      Use time-dependent spin angles corrected for the early spacecraft spin pulse.
+      Spin angle label now holds spin sector indices.
 
 imap_codice_l3b_lo-hplus-3d-distribution:
   <<: *lo_3d_distribution

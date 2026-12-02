@@ -182,6 +182,7 @@ pitch_angle:
   UNITS: degrees
   DELTA_PLUS_VAR: pitch_angle_delta
   DELTA_MINUS_VAR: pitch_angle_delta
+  VAR_NOTES: Calculated from spin angles corrected for the early spacecraft spin pulse.
 
 pitch_angle_delta:
   <<: *support_data
@@ -202,6 +203,7 @@ gyrophase:
   UNITS: degrees
   DELTA_PLUS_VAR: gyrophase_delta
   DELTA_MINUS_VAR: gyrophase_delta
+  VAR_NOTES: Calculated from spin angles corrected for the early spacecraft spin pulse.
 
 gyrophase_delta:
   <<: *support_data
