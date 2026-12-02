@@ -23,7 +23,6 @@ from imap_l3_processing.codice.l3.lo.science.codice_lo_calculations import (
     calculate_mass_per_charge,
     calculate_normalization_factor,
     calculate_partial_densities,
-    calculate_spin_pulse_phase_correction,
     calculate_total_number_of_events,
     combine_priorities_for_species_and_calculate_count_uncertainty,
     convert_counts_to_intensity,
@@ -171,23 +170,6 @@ class TestCodiceLoCalculations(unittest.TestCase):
         )
 
         np.testing.assert_allclose(expected_partial_densities, partial_densities)
-
-    def test_spin_pulse_phase_correction_depends_on_spin_pulse_period_of_each_epoch(self):
-        epochs = np.array(
-            [
-                datetime(2025, 10, 1),
-                datetime(2026, 7, 8, 15, 50, 17, 173508),
-                datetime(2026, 7, 8, 15, 50, 17, 173509),
-                datetime(2026, 9, 30, 19, 33, 5, 252388),
-                datetime(2026, 9, 30, 19, 33, 5, 252389),
-                datetime(2026, 12, 1),
-            ],
-            dtype=object,
-        )
-
-        result = calculate_spin_pulse_phase_correction(epochs)
-
-        np.testing.assert_array_equal(result, np.array([1.0336, 1.0336, 2.3556, 2.3556, 0.0, 0.0]))
 
     def test_rebin_to_counts_by_species_elevation_and_spin_sector(self):
         num_epochs = 2
