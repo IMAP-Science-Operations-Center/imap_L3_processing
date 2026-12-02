@@ -158,7 +158,6 @@ def isn_background_subtraction(
         solid_angle=isn_rate_data.solid_angle,
         bg_rate=isn_rate_data.bg_rate,
         bg_rate_stat_uncert=isn_rate_data.bg_rate_stat_uncert,
-        bg_rate_sys_err=isn_rate_data.bg_rate_sys_err,
         latitude=isn_rate_data.latitude,
         latitude_delta=isn_rate_data.latitude_delta,
         latitude_label=isn_rate_data.latitude_label,
@@ -167,7 +166,6 @@ def isn_background_subtraction(
         longitude_label=isn_rate_data.longitude_label,
         isn_bg_rate_subtracted=isn_rate_background_subtracted,
         isn_bg_rate_subtracted_stat_uncert=isn_bg_subtracted_stat_err,
-        isn_bg_rate_subtracted_sys_err=isn_rate_data.bg_rate_sys_err,
     )
 
     return ISNBackgroundSubtractedMapData(isn_rate_map_data=map_data)

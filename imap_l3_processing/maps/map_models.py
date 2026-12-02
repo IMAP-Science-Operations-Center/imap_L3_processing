@@ -60,12 +60,10 @@ PIXEL_INDEX_LABEL_VAR_NAME = "pixel_index_label"
 
 BG_RATE_VAR_NAME = "bg_rate"
 BG_RATE_STAT_UNCERT_VAR_NAME = "bg_rate_stat_uncert"
-BG_RATE_SYS_ERR_VAR_NAME = "bg_rate_sys_err"
 ENA_COUNT_RATE_VAR_NAME = "ena_count_rate"
 ENA_COUNT_RATE_STAT_UNCERT_VAR_NAME = "ena_count_rate_stat_uncert"
 ISN_BG_RATE_SUBTRACTED_VAR_NAME = "isn_rate_bg_subtracted"
 ISN_BG_RATE_SUBTRACTED_STAT_UNCERT_VAR_NAME = "isn_rate_bg_subtracted_stat_uncert"
-ISN_BG_RATE_SUBTRACTED_VAR_SYS_ERR_NAME = "isn_rate_bg_subtracted_sys_err"
 
 ENA_INTENSITY_SYS_ERR_MINUS_VAR_NAME = "ena_intensity_sys_err_minus"
 ENA_INTENSITY_SYS_ERR_PLUS_VAR_NAME = "ena_intensity_sys_err_plus"
@@ -125,9 +123,7 @@ class IntensityMapData(MapData):
 class ISNBackgroundSubtractedData(MapData):
     bg_rate: np.ndarray
     bg_rate_stat_uncert: np.ndarray
-    bg_rate_sys_err: np.ndarray
     isn_bg_rate_subtracted_stat_uncert: np.ndarray
-    isn_bg_rate_subtracted_sys_err: np.ndarray
     isn_bg_rate_subtracted: np.ndarray
     latitude_label: np.ndarray
     latitude_delta: np.ndarray
@@ -179,7 +175,6 @@ class ISNRateData:
     solid_angle: np.ndarray
     bg_rate: np.ndarray
     bg_rate_stat_uncert: np.ndarray
-    bg_rate_sys_err: np.ndarray
     ena_count_rate: np.ndarray
     ena_count_rate_stat_uncert: np.ndarray
     latitude: np.ndarray
@@ -218,7 +213,6 @@ class ISNRateData:
                 obs_date_range=obs_date_range,
                 bg_rate=read_numeric_variable(cdf["bg_rate"]),
                 bg_rate_stat_uncert=read_numeric_variable(cdf["bg_rate_stat_uncert"]),
-                bg_rate_sys_err=read_numeric_variable(cdf["bg_rate_sys_err"]),
                 ena_count_rate=read_numeric_variable(cdf["ena_count_rate"]),
                 ena_count_rate_stat_uncert=read_numeric_variable(
                     cdf["ena_count_rate_stat_uncert"]
@@ -532,9 +526,6 @@ class ISNBackgroundSubtractedDataProduct(MapDataProduct[ISNBackgroundSubtractedM
                 BG_RATE_STAT_UNCERT_VAR_NAME,
                 self.data.isn_rate_map_data.bg_rate_stat_uncert,
             ),
-            DataProductVariable(
-                BG_RATE_SYS_ERR_VAR_NAME, self.data.isn_rate_map_data.bg_rate_sys_err
-            ),
             DataProductVariable(LATITUDE_VAR_NAME, self.data.isn_rate_map_data.latitude),
             DataProductVariable(
                 LATITUDE_DELTA_VAR_NAME, self.data.isn_rate_map_data.latitude_delta
@@ -552,10 +543,6 @@ class ISNBackgroundSubtractedDataProduct(MapDataProduct[ISNBackgroundSubtractedM
             DataProductVariable(
                 ISN_BG_RATE_SUBTRACTED_VAR_NAME,
                 self.data.isn_rate_map_data.isn_bg_rate_subtracted,
-            ),
-            DataProductVariable(
-                ISN_BG_RATE_SUBTRACTED_VAR_SYS_ERR_NAME,
-                self.data.isn_rate_map_data.isn_bg_rate_subtracted_sys_err,
             ),
             DataProductVariable(
                 ISN_BG_RATE_SUBTRACTED_STAT_UNCERT_VAR_NAME,
