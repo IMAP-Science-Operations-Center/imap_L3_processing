@@ -36,6 +36,7 @@ from imap_l3_processing.codice.l3.lo.science.codice_lo_calculations import (
     calculate_mass_per_charge,
     calculate_normalization_factor,
     calculate_partial_densities,
+    calculate_spin_pulse_phase_correction,
     combine_priorities_for_species_and_calculate_count_uncertainty,
     convert_counts_to_intensity,
     lookup_normalization_per_event,
@@ -453,8 +454,13 @@ class CodiceLoProcessor(Processor):
         offset_degrees = (
             get_spacecraft_to_instrument_spin_phase_offset(SpiceFrame.IMAP_CODICE) * 360 - 180
         )
+        spin_pulse_correction = calculate_spin_pulse_phase_correction(
+            dependencies.l3a_direct_event_data.epoch
+        )
         spin_angle_bins_in_dps = (
-            dependencies.l3a_direct_event_data.spin_angle_bin + offset_degrees
+            dependencies.l3a_direct_event_data.spin_angle_bin[np.newaxis, :]
+            + offset_degrees
+            - spin_pulse_correction[:, np.newaxis]
         ) % 360
         return CodiceLoL3b3dDistributionDataProduct(
             input_metadata=self.input_metadata,
