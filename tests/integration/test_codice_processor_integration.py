@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import numpy as np
 from imap_data_access import ProcessingInputCollection
 from imap_data_access.file_validation import ScienceFilePath
 from imap_data_access.processing_input import generate_imap_input
@@ -169,6 +170,27 @@ class CodiceProcessorIntegration(unittest.TestCase):
                         f"imap_codice_l3b_{descriptor}_20260504_v003.cdf"
                     ).construct_path()
                     self.assertTrue(expected_output_path.exists())
+
+                    direct_events_path = (
+                        CODICE_TEST_DATA_DIR / "imap_codice_l3a_lo-direct-events_20260504_v003.cdf"
+                    )
+                    with CDF(str(direct_events_path), readonly=True) as direct_events:
+                        spin_angle_bin = direct_events["spin_angle_bin"][...]
+                    expected_spin_angle = np.tile(
+                        (spin_angle_bin + 45.9086 - 1.0336) % 360, (10, 1)
+                    )
+                    with CDF(str(expected_output_path), readonly=True) as cdf:
+                        self.assertTrue(cdf["spin_angle"].rv())
+                        self.assertEqual((10, 24), cdf["spin_angle"].shape)
+                        np.testing.assert_allclose(
+                            cdf["spin_angle"][...], expected_spin_angle, rtol=1e-6
+                        )
+                        self.assertEqual("epoch", cdf["spin_angle"].attrs["DEPEND_0"])
+                        self.assertEqual("spin_angle_label", cdf["spin_angle"].attrs["LABL_PTR_1"])
+                        self.assertFalse(cdf["spin_angle_label"].rv())
+                        np.testing.assert_array_equal(
+                            cdf["spin_angle_label"][...], [str(i) for i in range(24)]
+                        )
 
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_codice_hi_direct_events(self, mock_parse_cli_arguments):

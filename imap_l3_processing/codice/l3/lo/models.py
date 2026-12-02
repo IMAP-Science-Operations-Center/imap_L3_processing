@@ -574,7 +574,10 @@ class CodiceLoL3b3dDistributionDataProduct(DataProduct):
             DataProductVariable(ENERGY_DELTA_MINUS_VAR_NAME, self.energy_delta_minus),
             DataProductVariable(self.species, self.species_data),
             DataProductVariable(ENERGY_LABEL_VAR_NAME, self.energy.astype(str)),
-            DataProductVariable(SPIN_ANGLE_LABEL_VAR_NAME, self.spin_angle.astype(str)),
+            DataProductVariable(
+                SPIN_ANGLE_LABEL_VAR_NAME,
+                np.array([str(sector) for sector in range(self.spin_angle.shape[-1])]),
+            ),
             DataProductVariable(ELEVATION_ANGLE_LABEL_VAR_NAME, self.elevation.astype(str)),
             DataProductVariable(f"{self.species}_stat_uncert", self.species_data_stat_uncert),
             DataProductVariable(RGFO_ESA_STEP_VAR_NAME, self.rgfo_esa_step),
