@@ -19,9 +19,6 @@ from imap_l3_processing.codice.l3.hi.models import (
 from imap_l3_processing.codice.l3.hi.pitch_angle.codice_pitch_angle_dependencies import (
     CodicePitchAngleDependencies,
 )
-from imap_l3_processing.codice.l3.lo.constants import (
-    CODICE_INSTRUMENT_TO_SC_FRAME_SPIN_ANGLE_OFFSET,
-)
 from imap_l3_processing.codice.quality_flags import CodiceL3Flags
 from imap_l3_processing.models import InputMetadata
 from tests.test_helpers import NumpyArrayMatcher, get_test_data_path
@@ -345,9 +342,14 @@ class TestCodiceHiProcessor(unittest.TestCase):
         mock_calculate_unit_vector,
     ):
         rng = np.random.default_rng()
-        epoch_1 = datetime(2025, 2, 5)
-        epoch_2 = datetime(2025, 2, 6)
-        epoch = np.array([epoch_1, epoch_2])
+        epoch = np.array(
+            [
+                datetime(2026, 5, 13, 12),
+                datetime(2026, 8, 1, 12),
+                datetime(2026, 10, 15, 12),
+            ],
+            dtype=object,
+        )
         epoch_delta = np.full(epoch.shape, timedelta(days=0.5))
 
         rebinned_mag_data = rng.random((len(epoch), 3))
@@ -392,7 +394,7 @@ class TestCodiceHiProcessor(unittest.TestCase):
             epoch_delta_plus=epoch_delta,
             data_quality=sentinel.data_quality,
             elevation_angle=np.array([270, 15]),
-            spin_angles=np.array([[15, 45], [75, 105], [135, 165]]),
+            spin_angles=np.array([[15, 45], [75, 105], [135, 314]]),
             h_intensities=h_intensity,
             energy_h=np.array([1.11, 1.17]),
             energy_h_plus=np.repeat(1.6, len(np.array([1.11, 1.17]))),
@@ -409,7 +411,7 @@ class TestCodiceHiProcessor(unittest.TestCase):
             energy_he3he4=(np.array([1.11, 1.17]) * 1.4),
             energy_he3he4_plus=np.repeat(1.6, len(np.array([1.11, 1.17]))),
             energy_he3he4_minus=np.repeat(1.6, len(np.array([1.11, 1.17]))),
-            quality_flags=np.array([2**7 | CodiceL3Flags.GAIN_TEST, 0]),
+            quality_flags=np.array([2**7 | CodiceL3Flags.GAIN_TEST, 0, 0]),
         )
 
         dependencies = CodicePitchAngleDependencies(
@@ -423,105 +425,67 @@ class TestCodiceHiProcessor(unittest.TestCase):
 
         expected_pitch_angle_delta = np.repeat(15, 6)
         expected_gyrophase_delta = np.repeat(15, 12)
-        sector_vectors = rng.random((2, 6, 3))
-        sector_unit_vectors = rng.random((6, 2, 3))
-        mag_unit_vectors = rng.random((2, 3))
+        sector_vectors = rng.random((3, 2, 3, 3))
+        sector_unit_vectors = rng.random((3, 3, 2, 3))
+        mag_unit_vectors = rng.random((3, 3))
         mock_calculate_unit_vector.side_effect = [mag_unit_vectors, sector_unit_vectors]
         mock_get_sector_unit_vectors.return_value = sector_vectors
 
-        mock_calculate_gyrophases.side_effect = [
+        gyrophase_sentinels = [
             sentinel.epoch1_gyrophase,
             sentinel.epoch2_gyrophase,
+            sentinel.epoch3_gyrophase,
         ]
-
-        mock_calculate_pitch_angles.side_effect = [
+        pitch_angle_sentinels = [
             sentinel.epoch1_pitch_angle,
             sentinel.epoch2_pitch_angle,
+            sentinel.epoch3_pitch_angle,
         ]
+        mock_calculate_gyrophases.side_effect = gyrophase_sentinels
+        mock_calculate_pitch_angles.side_effect = pitch_angle_sentinels
 
-        expected_h_intensity_binned_by_pa = rng.random((2, 2, 6))
-        expected_he4_intensity_binned_by_pa = rng.random((2, 2, 6))
-        expected_cno_intensity_binned_by_pa = rng.random((2, 3, 6))
-        expected_fe_intensity_binned_by_pa = rng.random((2, 2, 6))
+        expected_h_intensity_binned_by_pa = rng.random((3, 2, 6))
+        expected_he4_intensity_binned_by_pa = rng.random((3, 2, 6))
+        expected_cno_intensity_binned_by_pa = rng.random((3, 3, 6))
+        expected_fe_intensity_binned_by_pa = rng.random((3, 2, 6))
 
-        expected_h_intensity_binned_by_pa_and_gyro = rng.random((2, 2, 6, 12))
-        expected_he4_intensity_binned_by_pa_and_gyro = rng.random((2, 2, 6, 12))
-        expected_cno_intensity_binned_by_pa_and_gyro = rng.random((2, 3, 6, 12))
-        expected_fe_intensity_binned_by_pa_and_gyro = rng.random((2, 2, 6, 12))
+        expected_h_intensity_binned_by_pa_and_gyro = rng.random((3, 2, 6, 12))
+        expected_he4_intensity_binned_by_pa_and_gyro = rng.random((3, 2, 6, 12))
+        expected_cno_intensity_binned_by_pa_and_gyro = rng.random((3, 3, 6, 12))
+        expected_fe_intensity_binned_by_pa_and_gyro = rng.random((3, 2, 6, 12))
 
         expected_codice_flags = np.array(
             [
                 CodiceL3Flags.PRELIMINARY_MAG | CodiceL3Flags.GAIN_TEST,
                 CodiceL3Flags.PRELIMINARY_MAG,
+                CodiceL3Flags.PRELIMINARY_MAG,
             ]
         )
         expected_parents = []
 
+        binned_by_pa = [
+            expected_h_intensity_binned_by_pa,
+            expected_he4_intensity_binned_by_pa,
+            expected_cno_intensity_binned_by_pa,
+            expected_fe_intensity_binned_by_pa,
+        ]
+        binned_by_pa_and_gyro = [
+            expected_h_intensity_binned_by_pa_and_gyro,
+            expected_he4_intensity_binned_by_pa_and_gyro,
+            expected_cno_intensity_binned_by_pa_and_gyro,
+            expected_fe_intensity_binned_by_pa_and_gyro,
+        ]
         mock_rebin_by_pitch_angle_and_gyrophase.side_effect = [
             (
-                expected_h_intensity_binned_by_pa_and_gyro[0],
+                binned_by_pa_and_gyro[species_index][epoch_index],
                 0,
                 0,
-                expected_h_intensity_binned_by_pa[0],
+                binned_by_pa[species_index][epoch_index],
                 0,
                 0,
-            ),
-            (
-                expected_he4_intensity_binned_by_pa_and_gyro[0],
-                0,
-                0,
-                expected_he4_intensity_binned_by_pa[0],
-                0,
-                0,
-            ),
-            (
-                expected_cno_intensity_binned_by_pa_and_gyro[0],
-                0,
-                0,
-                expected_cno_intensity_binned_by_pa[0],
-                0,
-                0,
-            ),
-            (
-                expected_fe_intensity_binned_by_pa_and_gyro[0],
-                0,
-                0,
-                expected_fe_intensity_binned_by_pa[0],
-                0,
-                0,
-            ),
-            (
-                expected_h_intensity_binned_by_pa_and_gyro[1],
-                0,
-                0,
-                expected_h_intensity_binned_by_pa[1],
-                0,
-                0,
-            ),
-            (
-                expected_he4_intensity_binned_by_pa_and_gyro[1],
-                0,
-                0,
-                expected_he4_intensity_binned_by_pa[1],
-                0,
-                0,
-            ),
-            (
-                expected_cno_intensity_binned_by_pa_and_gyro[1],
-                0,
-                0,
-                expected_cno_intensity_binned_by_pa[1],
-                0,
-                0,
-            ),
-            (
-                expected_fe_intensity_binned_by_pa_and_gyro[1],
-                0,
-                0,
-                expected_fe_intensity_binned_by_pa[1],
-                0,
-                0,
-            ),
+            )
+            for epoch_index in range(len(epoch))
+            for species_index in range(len(binned_by_pa))
         ]
 
         codice_processor = CodiceHiProcessor(
@@ -529,43 +493,50 @@ class TestCodiceHiProcessor(unittest.TestCase):
         )
         codice_hi_data_product = codice_processor.process_l3b(dependencies=dependencies)
 
+        expected_dps_spin_angles = np.array(
+            [
+                [
+                    [59.9664, 119.9664, 179.9664],
+                    [89.9664, 149.9664, 358.9664],
+                ],
+                [
+                    [58.6444, 118.6444, 178.6444],
+                    [88.6444, 148.6444, 357.6444],
+                ],
+                [
+                    [61, 121, 181],
+                    [91, 151, 0],
+                ],
+            ]
+        )
         mock_get_sector_unit_vectors.assert_called_once_with(
             codice_l2_data.elevation_angle,
-            NumpyArrayMatcher(
-                (codice_l2_data.spin_angles.T + CODICE_INSTRUMENT_TO_SC_FRAME_SPIN_ANGLE_OFFSET)
-                % 360
-            ),
+            NumpyArrayMatcher(expected_dps_spin_angles, almost_equal=True),
         )
         mock_calculate_unit_vector.assert_has_calls(
             [
                 call(NumpyArrayMatcher(rebinned_mag_data)),
-                call(NumpyArrayMatcher(sector_vectors.transpose(1, 0, 2))),
+                call(NumpyArrayMatcher(sector_vectors.transpose(0, 2, 1, 3))),
             ]
         )
 
         mock_calculate_pitch_angles.assert_has_calls(
             [
                 call(
-                    NumpyArrayMatcher(-1 * sector_unit_vectors),
-                    NumpyArrayMatcher(mag_unit_vectors[0]),
-                ),
-                call(
-                    NumpyArrayMatcher(-1 * sector_unit_vectors),
-                    NumpyArrayMatcher(mag_unit_vectors[1]),
-                ),
+                    NumpyArrayMatcher(-1 * sector_unit_vectors[epoch_index]),
+                    NumpyArrayMatcher(mag_unit_vectors[epoch_index]),
+                )
+                for epoch_index in range(len(epoch))
             ]
         )
 
         mock_calculate_gyrophases.assert_has_calls(
             [
                 call(
-                    NumpyArrayMatcher(-1 * sector_unit_vectors),
-                    NumpyArrayMatcher(mag_unit_vectors[0]),
-                ),
-                call(
-                    NumpyArrayMatcher(-1 * sector_unit_vectors),
-                    NumpyArrayMatcher(mag_unit_vectors[1]),
-                ),
+                    NumpyArrayMatcher(-1 * sector_unit_vectors[epoch_index]),
+                    NumpyArrayMatcher(mag_unit_vectors[epoch_index]),
+                )
+                for epoch_index in range(len(epoch))
             ]
         )
 
@@ -584,35 +555,23 @@ class TestCodiceHiProcessor(unittest.TestCase):
         ]
 
         expected_rebin_calls = []
-        for species_intensity, species_uncertainty in zip(
-            species_intensities, species_uncertainties
+        for epoch_index, (pitch_angles, gyrophases) in enumerate(
+            zip(pitch_angle_sentinels, gyrophase_sentinels)
         ):
-            expected_rebin_calls.append(
-                call(
-                    intensity_data=NumpyArrayMatcher(species_intensity[0]),
-                    intensity_delta_plus=NumpyArrayMatcher(species_uncertainty[0]),
-                    intensity_delta_minus=NumpyArrayMatcher(species_uncertainty[0]),
-                    pitch_angles=sentinel.epoch1_pitch_angle,
-                    gyrophases=sentinel.epoch1_gyrophase,
-                    number_of_pitch_angle_bins=6,
-                    number_of_gyrophase_bins=12,
+            for species_intensity, species_uncertainty in zip(
+                species_intensities, species_uncertainties
+            ):
+                expected_rebin_calls.append(
+                    call(
+                        intensity_data=NumpyArrayMatcher(species_intensity[epoch_index]),
+                        intensity_delta_plus=NumpyArrayMatcher(species_uncertainty[epoch_index]),
+                        intensity_delta_minus=NumpyArrayMatcher(species_uncertainty[epoch_index]),
+                        pitch_angles=pitch_angles,
+                        gyrophases=gyrophases,
+                        number_of_pitch_angle_bins=6,
+                        number_of_gyrophase_bins=12,
+                    )
                 )
-            )
-
-        for species_intensity, species_uncertainty in zip(
-            species_intensities, species_uncertainties
-        ):
-            expected_rebin_calls.append(
-                call(
-                    intensity_data=NumpyArrayMatcher(species_intensity[1]),
-                    intensity_delta_plus=NumpyArrayMatcher(species_uncertainty[1]),
-                    intensity_delta_minus=NumpyArrayMatcher(species_uncertainty[1]),
-                    pitch_angles=sentinel.epoch2_pitch_angle,
-                    gyrophases=sentinel.epoch2_gyrophase,
-                    number_of_pitch_angle_bins=6,
-                    number_of_gyrophase_bins=12,
-                )
-            )
 
         mock_rebin_by_pitch_angle_and_gyrophase.assert_has_calls(expected_rebin_calls)
 
