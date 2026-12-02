@@ -295,7 +295,6 @@ class TestMapModels(unittest.TestCase):
                     solid_angle=sentinel.solid_angle,
                     bg_rate=sentinel.bg_rate,
                     bg_rate_stat_uncert=sentinel.bg_rate_stat_uncert,
-                    bg_rate_sys_err=sentinel.bg_rate_sys_err,
                     latitude=sentinel.latitude,
                     latitude_delta=sentinel.latitude_delta,
                     latitude_label=sentinel.latitude_label,
@@ -303,7 +302,6 @@ class TestMapModels(unittest.TestCase):
                     longitude_delta=sentinel.longitude_delta,
                     longitude_label=sentinel.longitude_label,
                     isn_bg_rate_subtracted=sentinel.isn_bg_rate_subtracted,
-                    isn_bg_rate_subtracted_sys_err=sentinel.isn_bg_rate_subtracted_sys_err,
                     isn_bg_rate_subtracted_stat_uncert=sentinel.isn_bg_rate_subtracted_stat_uncert,
                     energy_delta_plus=sentinel.energy_delta_plus,
                     energy_delta_minus=sentinel.energy_delta_minus,
@@ -332,7 +330,6 @@ class TestMapModels(unittest.TestCase):
             DataProductVariable(
                 map_models.BG_RATE_STAT_UNCERT_VAR_NAME, sentinel.bg_rate_stat_uncert
             ),
-            DataProductVariable(map_models.BG_RATE_SYS_ERR_VAR_NAME, sentinel.bg_rate_sys_err),
             DataProductVariable(map_models.LATITUDE_VAR_NAME, sentinel.latitude),
             DataProductVariable(map_models.LATITUDE_DELTA_VAR_NAME, sentinel.latitude_delta),
             DataProductVariable(map_models.LATITUDE_LABEL_VAR_NAME, sentinel.latitude_label),
@@ -342,10 +339,6 @@ class TestMapModels(unittest.TestCase):
             DataProductVariable(
                 map_models.ISN_BG_RATE_SUBTRACTED_VAR_NAME,
                 sentinel.isn_bg_rate_subtracted,
-            ),
-            DataProductVariable(
-                map_models.ISN_BG_RATE_SUBTRACTED_VAR_SYS_ERR_NAME,
-                sentinel.isn_bg_rate_subtracted_sys_err,
             ),
             DataProductVariable(
                 map_models.ISN_BG_RATE_SUBTRACTED_STAT_UNCERT_VAR_NAME,
@@ -1228,10 +1221,6 @@ class TestMapModels(unittest.TestCase):
             np.testing.assert_array_equal(
                 actual.bg_rate_stat_uncert,
                 read_numeric_variable(expected["bg_rate_stat_uncert"]),
-            )
-            np.testing.assert_array_equal(
-                actual.bg_rate_sys_err,
-                read_numeric_variable(expected["bg_rate_sys_err"]),
             )
             np.testing.assert_array_equal(
                 actual.ena_count_rate, read_numeric_variable(expected["ena_count_rate"])
