@@ -43,12 +43,12 @@ from imap_l3_processing.codice.l3.lo.science.codice_lo_calculations import (
     rebin_to_counts_by_species_elevation_and_spin_sector,
 )
 from imap_l3_processing.codice.quality_flags import CodiceL2FlagsMask
-from imap_l3_processing.codice.spin_pulse_correction import (
-    calculate_spin_pulse_phase_correction,
-)
 from imap_l3_processing.data_utils import safe_divide
 from imap_l3_processing.models import InputMetadata
 from imap_l3_processing.processor import Processor
+from imap_l3_processing.spin_pulse_correction import (
+    calculate_spin_pulse_phase_correction,
+)
 from imap_l3_processing.utils import save_data
 
 PriorityRate = namedtuple("PriorityRate", ("epoch", "energy_table", "priority_count"))
