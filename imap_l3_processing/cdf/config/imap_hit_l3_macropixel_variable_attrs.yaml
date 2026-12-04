@@ -1049,6 +1049,7 @@ measurement_pitch_angle:
   FILLVAL: -1.0000E+31
   LABL_PTR_1: azimuth_label
   LABL_PTR_2: zenith_label
+  VAR_NOTES: Calculated from sector look directions corrected for the early spacecraft spin pulse.
 measurement_gyrophase:
   NAME: measurement_gyrophase
   DATA_TYPE: CDF_REAL4
@@ -1068,6 +1069,7 @@ measurement_gyrophase:
   FILLVAL: -1.0000E+31
   LABL_PTR_1: azimuth_label
   LABL_PTR_2: zenith_label
+  VAR_NOTES: Calculated from sector look directions corrected for the early spacecraft spin pulse.
 h_energy_label:
   NAME: h_energy_label
   DATA_TYPE: CDF_CHAR
@@ -1134,14 +1136,17 @@ azimuth:
   DATA_TYPE: CDF_REAL4
   CATDESC: Azimuth
   VAR_TYPE: support_data
-  RECORD_VARYING: NRV
+  RECORD_VARYING: RV
+  DEPEND_0: epoch
   FIELDNAM: Azimuth
   FORMAT: F15.3
-  UNITS: ' '
+  LABL_PTR_1: azimuth_label
+  UNITS: degrees
   VALIDMIN: 0
   VALIDMAX: 360
   FILLVAL: -1.0000E+31
   LABLAXIS: Azim.
+  VAR_NOTES: Center of each spin sector, measured from the zero of spin phase in the HIT despun frame. Corrected for the early spacecraft spin pulse.
 zenith:
   NAME: zenith
   DATA_TYPE: CDF_REAL4
@@ -1158,9 +1163,9 @@ zenith:
 azimuth_label:
   NAME: azimuth_label
   DATA_TYPE: CDF_CHAR
-  CATDESC: Label for azimuth
+  CATDESC: Label for azimuth sector index
   VAR_TYPE: metadata
-  FIELDNAM: Azimuth label
+  FIELDNAM: Azimuth sector label
   FILLVAL: ' '
   FORMAT: a20
 zenith_label:
