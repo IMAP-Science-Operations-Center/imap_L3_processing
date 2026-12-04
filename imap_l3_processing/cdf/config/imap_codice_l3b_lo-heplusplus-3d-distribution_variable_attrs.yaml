@@ -101,7 +101,7 @@ spin_angle:
   SCALETYP: linear
   DELTA_PLUS_VAR: spin_angle_delta
   DELTA_MINUS_VAR: spin_angle_delta
-  VAR_NOTES: Center of each spin sector, measured from +X axis in DPS frame, increasing in direction of spacecraft rotation. Corrected for the early spacecraft spin pulse.
+  VAR_NOTES: Center of each spin sector, measured from +X axis in DPS frame, increasing in direction of spacecraft rotation. Corrected for errors in the spacecraft spin pulse timing.
 
 spin_angle_delta:
   <<: *support_data

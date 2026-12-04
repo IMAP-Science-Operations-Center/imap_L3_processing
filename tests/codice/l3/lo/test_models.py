@@ -785,7 +785,9 @@ class TestModels(CdfModelTestCase):
             next(actual_variables), energy.astype(str), ENERGY_LABEL_VAR_NAME
         )
         self.assert_variable_attributes(
-            next(actual_variables), np.array(["0", "1", "2"]), SPIN_ANGLE_LABEL_VAR_NAME
+            next(actual_variables),
+            np.array(["Sector 0", "Sector 1", "Sector 2"]),
+            SPIN_ANGLE_LABEL_VAR_NAME,
         )
         self.assert_variable_attributes(
             next(actual_variables),

@@ -189,7 +189,7 @@ class CodiceProcessorIntegration(unittest.TestCase):
                         self.assertEqual("spin_angle_label", cdf["spin_angle"].attrs["LABL_PTR_1"])
                         self.assertFalse(cdf["spin_angle_label"].rv())
                         np.testing.assert_array_equal(
-                            cdf["spin_angle_label"][...], [str(i) for i in range(24)]
+                            cdf["spin_angle_label"][...], [f"Sector {i}" for i in range(24)]
                         )
 
     @patch("imap_l3_data_processor._parse_cli_arguments")
@@ -254,8 +254,6 @@ class CodiceProcessorIntegration(unittest.TestCase):
             self.assertTrue(expected_output_path.exists())
 
             with CDF(str(expected_output_path), readonly=True) as cdf:
-                corrected_spin_angle_note = (
-                    "Calculated from spin angles corrected for the early spacecraft spin pulse."
-                )
+                corrected_spin_angle_note = "Calculated from spin angles corrected for errors in the spacecraft spin pulse timing."
                 self.assertEqual(corrected_spin_angle_note, cdf["pitch_angle"].attrs["VAR_NOTES"])
                 self.assertEqual(corrected_spin_angle_note, cdf["gyrophase"].attrs["VAR_NOTES"])
