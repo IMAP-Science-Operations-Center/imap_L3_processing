@@ -294,7 +294,7 @@ class HitPitchAngleDataProduct(DataProduct):
             DataProductVariable(ZENITH_VAR_NAME, self.zenith),
             DataProductVariable(
                 AZIMUTH_LABEL_VAR_NAME,
-                [str(float(azimuth)) for azimuth in self.azimuth],
+                [f"Sector {sector}" for sector in range(self.azimuth.shape[-1])],
             ),
             DataProductVariable(
                 ZENITH_LABEL_VAR_NAME, [str(float(zenith)) for zenith in self.zenith]

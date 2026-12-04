@@ -1551,9 +1551,15 @@ class TestCodiceLoProcessor(unittest.TestCase):
             rgfo_spin_sector=sentinel.rgfo_spin_sector,
             rgfo_esa_step=sentinel.rgfo_esa_step,
             half_spin_per_esa_step=l3a_de_half_spin_per_esa_step,
-            spin_angle=sentinel.spin_angle,
+            epoch=np.array(
+                [
+                    datetime(2026, 5, 13, 12),
+                    datetime(2026, 8, 1, 12),
+                    datetime(2026, 10, 15, 12),
+                ]
+            ),
             spin_angle_bin_delta=sentinel.spin_angle_bin_delta,
-            spin_angle_bin=np.array([30, 90, 170, 350]),
+            spin_angle_bin=np.array([30, 90, 170, 350, 315]),
             codice_flags=np.array([1, 2, 3, 4], np.uint16),
         )
 
@@ -1654,13 +1660,11 @@ class TestCodiceLoProcessor(unittest.TestCase):
             ]
         )
 
-        expected_offset = 45.9086
         expected_spin_angles = np.array(
             [
-                30 + expected_offset,
-                90 + expected_offset,
-                170 + expected_offset,
-                350 + expected_offset - 360,
+                [74.875, 134.875, 214.875, 34.875, 359.875],
+                [73.553, 133.553, 213.553, 33.553, 358.553],
+                [75.9086, 135.9086, 215.9086, 35.9086, 0.9086],
             ]
         )
 
@@ -1668,7 +1672,9 @@ class TestCodiceLoProcessor(unittest.TestCase):
             l3b_3d_distribution_data_product, CodiceLoL3b3dDistributionDataProduct
         )
         self.assertEqual(processor.input_metadata, l3b_3d_distribution_data_product.input_metadata)
-        self.assertEqual(mock_l3a_direct_event_data.epoch, l3b_3d_distribution_data_product.epoch)
+        np.testing.assert_array_equal(
+            l3b_3d_distribution_data_product.epoch, mock_l3a_direct_event_data.epoch
+        )
         self.assertEqual(
             mock_l3a_direct_event_data.epoch_delta,
             l3b_3d_distribution_data_product.epoch_delta,
@@ -1698,7 +1704,7 @@ class TestCodiceLoProcessor(unittest.TestCase):
             mock_elevation_lookup.bin_deltas,
             l3b_3d_distribution_data_product.elevation_delta,
         )
-        np.testing.assert_array_equal(
+        np.testing.assert_allclose(
             l3b_3d_distribution_data_product.spin_angle, expected_spin_angles
         )
         self.assertEqual(

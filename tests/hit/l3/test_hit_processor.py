@@ -80,7 +80,7 @@ class TestHitProcessor(TestCase):
         mock_processing_input_collection = Mock()
         mock_processing_input_collection.get_file_paths.return_value = [Path("test/parent_path")]
 
-        epochs = np.array([123, 234])
+        epochs = np.array([datetime(2026, 5, 13, 12), datetime(2026, 8, 1, 12)], dtype=object)
         epoch_deltas = np.array([12, 13])
         averaged_mag_vectors = [sentinel.mag_vector1, sentinel.mag_vector2]
 
@@ -93,6 +93,8 @@ class TestHitProcessor(TestCase):
         mock_hit_data = create_dataclass_mock(HitL2Data)
         mock_hit_data.epoch = epochs
         mock_hit_data.epoch_delta = epoch_deltas
+        mock_hit_data.azimuth = np.array([12.0, 180.0, 1.0])
+        mock_hit_data.zenith = np.array([45.0, 135.0])
 
         CNO_time1 = np.full(2, 1)
         delta_plus_CNO_time1 = np.full(2, 11)
@@ -167,13 +169,13 @@ class TestHitProcessor(TestCase):
             sentinel.gyrophase_deltas,
         )
 
-        sector_unit_vectors_zenith_first = np.full((8, 15, 3), np.sqrt(1 / 3))
-        mock_get_sector_unit_vectors.return_value = sector_unit_vectors_zenith_first
-        expected_sector_unit_vectors = np.full((15, 8, 3), np.sqrt(1 / 3))
+        sector_vectors = np.random.default_rng(0).random((2, 2, 3, 3))
+        mock_get_sector_unit_vectors.return_value = sector_vectors
 
-        mock_rotate_particle_vectors_from_hit_despun_to_imap_despun.return_value = (
-            sentinel.rotated_particle_vector
-        )
+        mock_rotate_particle_vectors_from_hit_despun_to_imap_despun.side_effect = [
+            sentinel.rotated_particle_vector1,
+            sentinel.rotated_particle_vector2,
+        ]
         mock_calculate_pitch_angle.side_effect = [
             sentinel.pitch_angle1,
             sentinel.pitch_angle2,
@@ -339,20 +341,34 @@ class TestHitProcessor(TestCase):
         mock_calculate_unit_vector.assert_has_calls(
             [call(sentinel.mag_vector1), call(sentinel.mag_vector2)]
         )
-        mock_get_sector_unit_vectors.assert_called_once_with(
-            mock_hit_data.zenith, mock_hit_data.azimuth
+        corrected_azimuth = np.array(
+            [
+                [10.9664, 178.9664, 359.9664],
+                [9.6444, 177.6444, 358.6444],
+            ]
+        )
+        mock_get_sector_unit_vectors.assert_called_once()
+        self.assertIs(mock_hit_data.zenith, mock_get_sector_unit_vectors.call_args.args[0])
+        np.testing.assert_allclose(
+            mock_get_sector_unit_vectors.call_args.args[1],
+            corrected_azimuth[:, np.newaxis, :],
         )
 
-        self.assertEqual(1, mock_rotate_particle_vectors_from_hit_despun_to_imap_despun.call_count)
+        expected_particle_vectors = -sector_vectors.transpose(0, 2, 1, 3)
+        self.assertEqual(2, mock_rotate_particle_vectors_from_hit_despun_to_imap_despun.call_count)
         np.testing.assert_array_equal(
             mock_rotate_particle_vectors_from_hit_despun_to_imap_despun.call_args_list[0].args[0],
-            -expected_sector_unit_vectors,
+            expected_particle_vectors[0],
+        )
+        np.testing.assert_array_equal(
+            mock_rotate_particle_vectors_from_hit_despun_to_imap_despun.call_args_list[1].args[0],
+            expected_particle_vectors[1],
         )
 
         self.assertEqual(2, mock_calculate_pitch_angle.call_count)
         np.testing.assert_array_equal(
             mock_calculate_pitch_angle.call_args_list[0].args[0],
-            sentinel.rotated_particle_vector,
+            sentinel.rotated_particle_vector1,
         )
         self.assertEqual(
             mock_calculate_pitch_angle.call_args_list[0].args[1],
@@ -361,7 +377,7 @@ class TestHitProcessor(TestCase):
 
         np.testing.assert_array_equal(
             mock_calculate_pitch_angle.call_args_list[1].args[0],
-            sentinel.rotated_particle_vector,
+            sentinel.rotated_particle_vector2,
         )
         self.assertEqual(
             mock_calculate_pitch_angle.call_args_list[1].args[1],
@@ -371,7 +387,7 @@ class TestHitProcessor(TestCase):
         self.assertEqual(2, mock_calculate_gyrophase.call_count)
         np.testing.assert_array_equal(
             mock_calculate_gyrophase.call_args_list[0].args[0],
-            sentinel.rotated_particle_vector,
+            sentinel.rotated_particle_vector1,
         )
         self.assertEqual(
             mock_calculate_gyrophase.call_args_list[0].args[1],
@@ -380,7 +396,7 @@ class TestHitProcessor(TestCase):
 
         np.testing.assert_array_equal(
             mock_calculate_gyrophase.call_args_list[1].args[0],
-            sentinel.rotated_particle_vector,
+            sentinel.rotated_particle_vector2,
         )
         self.assertEqual(
             mock_calculate_gyrophase.call_args_list[1].args[1],
@@ -713,7 +729,7 @@ class TestHitProcessor(TestCase):
             mock_hit_data.fe_energy_delta_minus,
             saved_data_product.iron_energy_delta_minus,
         )
-        self.assertIs(mock_hit_data.azimuth, saved_data_product.azimuth)
+        np.testing.assert_allclose(saved_data_product.azimuth, corrected_azimuth)
         self.assertIs(mock_hit_data.zenith, saved_data_product.zenith)
 
         np.testing.assert_array_equal(
