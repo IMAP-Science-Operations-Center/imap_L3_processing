@@ -269,7 +269,7 @@ class TestHitPitchAngleDataProduct(TestCase):
             ),
             DataProductVariable("azimuth", NumpyArrayMatcher(np.array([[10, 180, 350]]))),
             DataProductVariable("zenith", NumpyArrayMatcher(np.array([10.25, 90.75, 170.5]))),
-            DataProductVariable("azimuth_label", ["0", "1", "2"]),
+            DataProductVariable("azimuth_label", ["Sector 0", "Sector 1", "Sector 2"]),
             DataProductVariable("zenith_label", ["10.25", "90.75", "170.5"]),
             DataProductVariable("hit_flags", sentinel.quality_flags),
         ]
