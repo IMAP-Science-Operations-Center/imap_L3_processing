@@ -38,6 +38,7 @@ from imap_l3_processing.pitch_angles import (
     rotate_particle_vectors_from_hit_despun_to_imap_despun,
 )
 from imap_l3_processing.processor import Processor
+from imap_l3_processing.spin_pulse_correction import calculate_spin_pulse_phase_correction
 from imap_l3_processing.utils import save_data
 
 logger = logging.getLogger(__name__)
@@ -324,14 +325,16 @@ class HitProcessor(Processor):
             ),
         }
 
-        sector_unit_vectors = np.transpose(
-            get_sector_unit_vectors(hit_data.zenith, hit_data.azimuth), (1, 0, 2)
+        spin_pulse_correction = calculate_spin_pulse_phase_correction(hit_data.epoch)
+        corrected_azimuth = (
+            hit_data.azimuth[np.newaxis, :] - spin_pulse_correction[:, np.newaxis]
+        ) % 360
+        sector_unit_vectors_by_epoch = np.transpose(
+            get_sector_unit_vectors(hit_data.zenith, corrected_azimuth[:, np.newaxis, :]),
+            (0, 2, 1, 3),
         )
 
-        particle_unit_vectors = -sector_unit_vectors
-        rotated_particle_unit_vectors = rotate_particle_vectors_from_hit_despun_to_imap_despun(
-            particle_unit_vectors
-        )
+        particle_unit_vectors_by_epoch = -sector_unit_vectors_by_epoch
 
         pitch_angles, gyrophases, pitch_angle_deltas, gyrophase_deltas = (
             get_hit_bin_polar_coordinates(number_of_pitch_angle_bins, number_of_gyrophase_bins)
@@ -345,6 +348,9 @@ class HitProcessor(Processor):
         measurement_gyrophase = []
         for time_index, average_mag_vector in enumerate(averaged_mag_data):
             mag_unit_vector = calculate_unit_vector(average_mag_vector)
+            rotated_particle_unit_vectors = rotate_particle_vectors_from_hit_despun_to_imap_despun(
+                particle_unit_vectors_by_epoch[time_index]
+            )
 
             input_bin_pitch_angles = calculate_pitch_angle(
                 rotated_particle_unit_vectors, mag_unit_vector
@@ -451,7 +457,7 @@ class HitProcessor(Processor):
             hit_data.fe_energy_delta_minus,
             np.array(measurement_pitch_angle),
             np.array(measurement_gyrophase),
-            azimuth=hit_data.azimuth,
+            azimuth=corrected_azimuth,
             zenith=hit_data.zenith,
             hit_flags=hit_flags,
         )
