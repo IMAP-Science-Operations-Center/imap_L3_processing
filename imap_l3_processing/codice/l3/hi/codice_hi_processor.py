@@ -21,9 +21,6 @@ from imap_l3_processing.codice.quality_flags import (
     CodiceL2FlagsMask,
     CodiceL3Flags,
 )
-from imap_l3_processing.codice.spin_pulse_correction import (
-    calculate_spin_pulse_phase_correction,
-)
 from imap_l3_processing.hit.l3.sectored_products.science.sectored_products_algorithms import (
     get_sector_unit_vectors,
 )
@@ -35,6 +32,9 @@ from imap_l3_processing.pitch_angles import (
     rebin_by_pitch_angle_and_gyrophase,
 )
 from imap_l3_processing.processor import Processor
+from imap_l3_processing.spin_pulse_correction import (
+    calculate_spin_pulse_phase_correction,
+)
 from imap_l3_processing.utils import save_data
 
 
