@@ -90,7 +90,7 @@ class HitProcessorIntegration(unittest.TestCase):
             self.assertEqual("azimuth_label", cdf["azimuth"].attrs["LABL_PTR_1"])
             self.assertFalse(cdf["azimuth_label"].rv())
             np.testing.assert_array_equal(
-                cdf["azimuth_label"][...], [str(sector) for sector in range(15)]
+                cdf["azimuth_label"][...], [f"Sector {sector}" for sector in range(15)]
             )
 
     @patch("imap_l3_data_processor._parse_cli_arguments")
