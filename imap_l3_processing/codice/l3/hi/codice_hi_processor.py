@@ -21,6 +21,9 @@ from imap_l3_processing.codice.quality_flags import (
     CodiceL2FlagsMask,
     CodiceL3Flags,
 )
+from imap_l3_processing.codice.spin_pulse_correction import (
+    calculate_spin_pulse_phase_correction,
+)
 from imap_l3_processing.hit.l3.sectored_products.science.sectored_products_algorithms import (
     get_sector_unit_vectors,
 )
@@ -129,17 +132,20 @@ class CodiceHiProcessor(Processor):
             sectored_intensities.epoch, sectored_intensities.epoch_delta_plus
         )
 
-        spin_angles_in_dps_elevation_by_spin_angle = (
-            sectored_intensities.spin_angles.T + CODICE_INSTRUMENT_TO_SC_FRAME_SPIN_ANGLE_OFFSET
+        spin_pulse_correction = calculate_spin_pulse_phase_correction(sectored_intensities.epoch)
+        spin_angles_in_dps_by_epoch_elevation_spin_sector = (
+            sectored_intensities.spin_angles.T[np.newaxis, :, :]
+            + CODICE_INSTRUMENT_TO_SC_FRAME_SPIN_ANGLE_OFFSET
+            - spin_pulse_correction[:, np.newaxis, np.newaxis]
         ) % 360
 
         mag_unit_vectors = calculate_unit_vector(rebinned_mag_data)
-        sector_unit = get_sector_unit_vectors(
+        sector_vectors_by_epoch = get_sector_unit_vectors(
             sectored_intensities.elevation_angle,
-            spin_angles_in_dps_elevation_by_spin_angle,
-        ).transpose(1, 0, 2)
-        sector_unit_vectors = calculate_unit_vector(sector_unit)
-        particle_unit_vectors = -1 * sector_unit_vectors
+            spin_angles_in_dps_by_epoch_elevation_spin_sector,
+        ).transpose(0, 2, 1, 3)
+        sector_unit_vectors_by_epoch = calculate_unit_vector(sector_vectors_by_epoch)
+        particle_unit_vectors = -1 * sector_unit_vectors_by_epoch
 
         num_pitch_angle_bins = 6
         num_gyrophase_bins = 12
@@ -214,9 +220,11 @@ class CodiceHiProcessor(Processor):
 
         for time_index in range(len(epochs)):
             pitch_angles = calculate_pitch_angle(
-                particle_unit_vectors, mag_unit_vectors[time_index]
+                particle_unit_vectors[time_index], mag_unit_vectors[time_index]
             )
-            gyrophases = calculate_gyrophase(particle_unit_vectors, mag_unit_vectors[time_index])
+            gyrophases = calculate_gyrophase(
+                particle_unit_vectors[time_index], mag_unit_vectors[time_index]
+            )
 
             for species_intensity in species_intensities.values():
                 intensity = species_intensity.l2_intensity[time_index]

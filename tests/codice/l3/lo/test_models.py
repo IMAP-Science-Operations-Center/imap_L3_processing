@@ -728,7 +728,7 @@ class TestModels(CdfModelTestCase):
         species_uncertainty = "hplus_stat_uncert"
 
         elevation = np.array([10, 20, 30])
-        spin_angle = np.array([40, 50, 60])
+        spin_angle = np.array([[40, 50, 60], [41, 51, 61]])
         energy = np.array([70, 80, 90])
         codice_flags = np.zeros(3, np.uint16)
 
@@ -785,7 +785,9 @@ class TestModels(CdfModelTestCase):
             next(actual_variables), energy.astype(str), ENERGY_LABEL_VAR_NAME
         )
         self.assert_variable_attributes(
-            next(actual_variables), spin_angle.astype(str), SPIN_ANGLE_LABEL_VAR_NAME
+            next(actual_variables),
+            np.array(["Sector 0", "Sector 1", "Sector 2"]),
+            SPIN_ANGLE_LABEL_VAR_NAME,
         )
         self.assert_variable_attributes(
             next(actual_variables),

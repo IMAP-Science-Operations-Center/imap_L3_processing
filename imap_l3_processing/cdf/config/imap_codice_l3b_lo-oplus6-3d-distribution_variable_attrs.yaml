@@ -88,6 +88,9 @@ elevation_delta:
 spin_angle:
   <<: *support_data
   <<: *float_data
+  RECORD_VARYING: RV
+  DEPEND_0: epoch
+  LABL_PTR_1: spin_angle_label
   NAME: spin_angle
   CATDESC: Spin angle bins
   FIELDNAM: Spin angle
@@ -98,7 +101,7 @@ spin_angle:
   SCALETYP: linear
   DELTA_PLUS_VAR: spin_angle_delta
   DELTA_MINUS_VAR: spin_angle_delta
-  VAR_NOTES: Measured from +X axis in DPS frame, increasing in direction of spacecraft rotation
+  VAR_NOTES: Center of each spin sector, measured from +X axis in DPS frame, increasing in direction of spacecraft rotation. Corrected for errors in the spacecraft spin pulse timing.
 
 spin_angle_delta:
   <<: *support_data
@@ -172,8 +175,8 @@ elevation_label:
 
 spin_angle_label:
   NAME: spin_angle_label
-  CATDESC: Label for spin angle
-  FIELDNAM: Spin angle label
+  CATDESC: Label for spin sector index
+  FIELDNAM: Spin sector label
   DATA_TYPE: CDF_CHAR
   FORMAT: a20
   VAR_TYPE: metadata
