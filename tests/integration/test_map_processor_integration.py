@@ -81,6 +81,13 @@ class TestMapIntegration(unittest.TestCase):
             "solid_angle",
         }
 
+        isn_map_variables = {
+            "bg_rate",
+            "bg_rate_stat_uncert",
+            "isn_rate_bg_subtracted_stat_uncert",
+            "isn_rate_bg_subtracted",
+        }
+
         cases_from_updated_lo_l3_mapping_products = [
             ("spxnsnbs-h-sf-nsp-ram-hae-6deg-6mo", all_pivot_angles, spectral_index_map_variables),
             (
@@ -112,6 +119,7 @@ class TestMapIntegration(unittest.TestCase):
                 all_pivot_angles_and_combined,
                 spectral_index_map_variables,
             ),
+            ("isn-h-sf-nsp-ram-hae-6deg-1yr", all_pivot_angles, isn_map_variables),
         ]
         lo_imap_data_dir = get_run_local_data_path("lo/integration_data")
         lo_sdc_pipeline_test_data_dir = (

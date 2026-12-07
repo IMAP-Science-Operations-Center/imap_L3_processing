@@ -335,7 +335,6 @@ class TestLoProcessor(unittest.TestCase):
             ena_intensity=np.arange(1 * 7 * 60 * 30).reshape((1, 7, 60, 30)) * 7,
             ena_intensity_sys_err=np.arange(1 * 7 * 60 * 30).reshape((1, 7, 60, 30)) * 8,
             ena_intensity_stat_uncert=np.arange(1 * 7 * 60 * 30).reshape((1, 7, 60, 30)) * 9,
-            bg_rate_sys_err=np.arange(1 * 7 * 60 * 30).reshape((1, 7, 60, 30)) * 11,
             ena_count_rate=np.ones((1, 7, 60, 30)) * 3,
             bg_rate=np.ones((1, 7, 60, 30)) * 2,
             bg_rate_stat_uncert=np.ones((1, 7, 60, 30)) * 3,
@@ -376,13 +375,6 @@ class TestLoProcessor(unittest.TestCase):
         np.testing.assert_array_equal(actual_isn_rate_map_data.bg_rate, input_data.bg_rate)
         np.testing.assert_array_equal(
             actual_isn_rate_map_data.bg_rate_stat_uncert, input_data.bg_rate_stat_uncert
-        )
-        np.testing.assert_array_equal(
-            actual_isn_rate_map_data.bg_rate_sys_err, input_data.bg_rate_sys_err
-        )
-        np.testing.assert_array_equal(
-            actual_isn_rate_map_data.bg_rate_sys_err,
-            actual_isn_rate_map_data.isn_bg_rate_subtracted_sys_err,
         )
 
         self.assertEqual(actual_isn_rate_map_data.epoch, sentinel.epoch)
