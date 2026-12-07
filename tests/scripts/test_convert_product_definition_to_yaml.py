@@ -1,11 +1,14 @@
 import csv
 import unittest
+from pathlib import Path
 
 from scripts.convert_product_definition_to_yaml import convert_csv_to_yaml
+from tests.test_helpers import with_tempdir
 
 
 class TestConvertProductDefinitionToYamlTest(unittest.TestCase):
-    def test_parse_required_for_data_with_multiple_depend(self):
+    @with_tempdir
+    def test_parse_required_for_data_with_multiple_depend(self, tmpdir: Path):
         row_columns = {
             "NAME": [
                 "intensity_by_pitch_angle_and_gyrophase",
@@ -42,7 +45,7 @@ class TestConvertProductDefinitionToYamlTest(unittest.TestCase):
             [v[2] for v in row_columns.values()],
         ]
 
-        filePath = "csv_test_file.csv"
+        filePath = tmpdir / "csv_test_file.csv"
         with open(filePath, "w", newline="") as csvfile:
             test_csv_writer = csv.writer(csvfile)
             test_csv_writer.writerows(rows)
@@ -84,7 +87,8 @@ pitch_angle_label:
 
         self.assertEqual(expected_yaml, actual_yaml)
 
-    def test_parse_required_for_data_only_depend_0(self):
+    @with_tempdir
+    def test_parse_required_for_data_only_depend_0(self, tmpdir: Path):
         required_for_data = [
             "NAME",
             "DATA_TYPE",
@@ -118,7 +122,7 @@ pitch_angle_label:
             "",
             "-1.00E+31",
         ]
-        filePath = "csv_test_file.csv"
+        filePath = tmpdir / "csv_test_file.csv"
         with open(filePath, "w", newline="") as csvfile:
             test_csv_writer = csv.writer(csvfile)
             test_csv_writer.writerow(required_for_data)
@@ -140,7 +144,8 @@ pitch_angle_label:
         actual_yaml = convert_csv_to_yaml(filePath)
         self.assertEqual(expected_yaml, actual_yaml)
 
-    def test_parse_required_for_support_data_non_rv(self):
+    @with_tempdir
+    def test_parse_required_for_support_data_non_rv(self, tmpdir: Path):
         required_for_data = [
             "NAME",
             "DATA_TYPE",
@@ -172,7 +177,7 @@ pitch_angle_label:
             "",
             "-1.00E+31",
         ]
-        filePath = "csv_test_file.csv"
+        filePath = tmpdir / "csv_test_file.csv"
         with open(filePath, "w", newline="") as csvfile:
             test_csv_writer = csv.writer(csvfile)
             test_csv_writer.writerow(required_for_data)
@@ -193,7 +198,8 @@ pitch_angle_label:
         actual_yaml = convert_csv_to_yaml(filePath)
         self.assertEqual(expected_yaml, actual_yaml)
 
-    def test_parse_required_for_data_epoch(self):
+    @with_tempdir
+    def test_parse_required_for_data_epoch(self, tmpdir: Path):
         required_for_data = [
             "NAME",
             "DATA_TYPE",
@@ -227,7 +233,7 @@ pitch_angle_label:
             "-1.00E+31",
             "rv",
         ]
-        filePath = "csv_test_file.csv"
+        filePath = tmpdir / "csv_test_file.csv"
         with open(filePath, "w", newline="") as csvfile:
             test_csv_writer = csv.writer(csvfile)
             test_csv_writer.writerow(required_for_data)
@@ -248,7 +254,8 @@ pitch_angle_label:
         actual_yaml = convert_csv_to_yaml(filePath)
         self.assertEqual(expected_yaml, actual_yaml)
 
-    def test_parse_does_not_include_columns_if_they_are_blank(self):
+    @with_tempdir
+    def test_parse_does_not_include_columns_if_they_are_blank(self, tmpdir: Path):
         all_headers = [
             "NAME",
             "DATA_TYPE",
@@ -335,7 +342,7 @@ pitch_angle_label:
             "",
         ]
 
-        filePath = "csv_test_file.csv"
+        filePath = tmpdir / "csv_test_file.csv"
         with open(filePath, "w", newline="") as csvfile:
             test_csv_writer = csv.writer(csvfile)
             test_csv_writer.writerow(all_headers)

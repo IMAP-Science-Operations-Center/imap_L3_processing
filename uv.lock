@@ -804,6 +804,7 @@ dev = [
     { name = "ruff" },
 ]
 test = [
+    { name = "filelock" },
     { name = "pytest" },
     { name = "pytest-xdist" },
 ]
@@ -814,6 +815,7 @@ requires-dist = [
     { name = "astropy-healpix", specifier = "==1.1.2" },
     { name = "bitstring", specifier = "==4.3.0" },
     { name = "dotenv", marker = "extra == 'dev'", specifier = ">=0.9.9" },
+    { name = "filelock", marker = "extra == 'test'", specifier = ">=3.16" },
     { name = "hatchling" },
     { name = "imap-data-access", specifier = "==1.3.0" },
     { name = "imap-processing", specifier = ">1.0.37" },

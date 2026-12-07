@@ -36,6 +36,7 @@ dependencies = [
 test = [
     "pytest>=8.3",
     "pytest-xdist>=3.6",
+    "filelock>=3.16",
 ]
 dev = [
     "dotenv>=0.9.9",
