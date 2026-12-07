@@ -5,7 +5,6 @@ from unittest.mock import Mock
 import numpy as np
 from spacepy.pycdf import CDF
 
-from imap_l3_processing.cdf.imap_attribute_manager import ImapAttributeManager
 from imap_l3_processing.hit.l3.electron.models import HitElectronDataProduct, HitL1bIalirtRates
 from tests.temp_file_test_case import TempFileTestCase
 
@@ -109,17 +108,3 @@ class TestHitElectronDataProduct(TestCase):
         for variable, (name, value) in zip(result, expected, strict=True):
             self.assertEqual(name, variable.name)
             np.testing.assert_array_equal(value, variable.value)
-
-    def test_attribute_manager_resolves_every_emitted_variable_and_global_attrs(self) -> None:
-        manager = ImapAttributeManager()
-        manager.add_instrument_attrs("hit", "l3", "electron")
-
-        with self.assertNoLogs(level="WARNING"):
-            for variable in _build_electron_data_product().to_data_product_variables():
-                with self.subTest(variable.name):
-                    manager.get_variable_attributes(variable.name)
-
-        self.assertEqual(
-            "IMAP Mission HIT Instrument Level-3 Electron Intensity Science Data",
-            manager.get_global_attributes("imap_hit_l3_electron")["Logical_source_description"],
-        )

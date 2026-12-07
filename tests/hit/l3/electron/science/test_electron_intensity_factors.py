@@ -29,6 +29,17 @@ class TestElectronIntensityFactors(unittest.TestCase):
         np.testing.assert_allclose(factors.background, [0, 0, 0, 0, 0, 0])
         np.testing.assert_allclose(factors.energy_lower_mev, [0, 0.3, 0.4, 0.8, 1.2, 2.0])
         np.testing.assert_allclose(factors.energy_upper_mev, [0.3, 0.4, 0.8, 1.2, 2.0, 90.0])
+        np.testing.assert_allclose(
+            factors.energy_center_mev,
+            [
+                0.15,
+                np.sqrt(0.3 * 0.4),
+                np.sqrt(0.4 * 0.8),
+                np.sqrt(0.8 * 1.2),
+                np.sqrt(1.2 * 2.0),
+                np.sqrt(2.0 * 90.0),
+            ],
+        )
         self.assertEqual(
             factors.energy_labels,
             [

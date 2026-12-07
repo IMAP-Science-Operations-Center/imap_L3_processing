@@ -50,6 +50,9 @@ electron_energy:
   DELTA_PLUS_VAR: electron_energy_delta_plus
   DELTA_MINUS_VAR: electron_energy_delta_minus
   SPECIES: electron
+  SCALETYP: log
+  SCALEMIN: 0.05
+  SCALEMAX: 20
 electron_energy_delta_plus:
   NAME: electron_energy_delta_plus
   DATA_TYPE: CDF_REAL4
@@ -90,7 +93,6 @@ electron_energy_label:
   RECORD_VARYING: NRV
   FIELDNAM: Electron Energy Label
   FORMAT: a20
-  UNITS: ' '
   FILLVAL: ' '
   SPECIES: electron
 electron_intensity_a_side:
@@ -113,6 +115,7 @@ electron_intensity_a_side:
   LABL_PTR_1: electron_energy_label
   DELTA_PLUS_VAR: electron_intensity_a_side_delta_plus
   DELTA_MINUS_VAR: electron_intensity_a_side_delta_minus
+  SCALETYP: log
   SCALEMIN: 0.0001
   SCALEMAX: 1000
   SPECIES: electron
@@ -136,6 +139,7 @@ electron_intensity_a_side_delta_plus:
   VALIDMAX: 10000000000
   FILLVAL: -1.0000E+31
   LABL_PTR_1: electron_energy_label
+  SCALETYP: log
   SCALEMIN: 0.0001
   SCALEMAX: 1000
   SPECIES: electron
@@ -155,6 +159,7 @@ electron_intensity_a_side_delta_minus:
   VALIDMAX: 10000000000
   FILLVAL: -1.0000E+31
   LABL_PTR_1: electron_energy_label
+  SCALETYP: log
   SCALEMIN: 0.0001
   SCALEMAX: 1000
   SPECIES: electron
@@ -178,6 +183,7 @@ electron_intensity_b_side:
   LABL_PTR_1: electron_energy_label
   DELTA_PLUS_VAR: electron_intensity_b_side_delta_plus
   DELTA_MINUS_VAR: electron_intensity_b_side_delta_minus
+  SCALETYP: log
   SCALEMIN: 0.0001
   SCALEMAX: 1000
   SPECIES: electron
@@ -201,6 +207,7 @@ electron_intensity_b_side_delta_plus:
   VALIDMAX: 10000000000
   FILLVAL: -1.0000E+31
   LABL_PTR_1: electron_energy_label
+  SCALETYP: log
   SCALEMIN: 0.0001
   SCALEMAX: 1000
   SPECIES: electron
@@ -220,6 +227,7 @@ electron_intensity_b_side_delta_minus:
   VALIDMAX: 10000000000
   FILLVAL: -1.0000E+31
   LABL_PTR_1: electron_energy_label
+  SCALETYP: log
   SCALEMIN: 0.0001
   SCALEMAX: 1000
   SPECIES: electron

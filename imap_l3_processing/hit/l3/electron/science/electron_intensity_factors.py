@@ -52,6 +52,13 @@ class ElectronIntensityFactors:
         return self.energy_upper_mev - self.delta_e_mev
 
     @property
+    def energy_center_mev(self) -> np.ndarray:
+        """Geometric mean of the bin edges; the arithmetic midpoint for a bin starting at zero."""
+        lower = self.energy_lower_mev
+        upper = self.energy_upper_mev
+        return np.where(lower > 0, np.sqrt(lower * upper), (lower + upper) / 2)
+
+    @property
     def energy_labels(self) -> list[str]:
         lower_kev = [round(float(lower_mev) * 1000) for lower_mev in self.energy_lower_mev]
         upper_kev = [round(float(upper_mev) * 1000) for upper_mev in self.energy_upper_mev]

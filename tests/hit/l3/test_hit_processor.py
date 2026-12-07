@@ -1174,14 +1174,17 @@ class TestHitProcessor(TestCase):
 
         saved_product = mock_save_data.call_args.args[0]
         np.testing.assert_array_equal(saved_product.epoch, epoch)
-        np.testing.assert_array_equal(
-            saved_product.energy, np.array([0.25, 0.75, 1.5, 2.5, 4.0, 6.5])
+        expected_lower = np.array([0.0, 0.5, 1.0, 2.0, 3.0, 5.0])
+        expected_upper = np.array([0.5, 1.0, 2.0, 3.0, 5.0, 8.0])
+        expected_center = np.array(
+            [0.25, np.sqrt(0.5), np.sqrt(2.0), np.sqrt(6.0), np.sqrt(15.0), np.sqrt(40.0)]
         )
-        np.testing.assert_array_equal(
-            saved_product.energy_delta_plus, np.array([0.25, 0.25, 0.5, 0.5, 1.0, 1.5])
+        np.testing.assert_allclose(saved_product.energy, expected_center)
+        np.testing.assert_allclose(
+            saved_product.energy_delta_plus, expected_upper - expected_center
         )
-        np.testing.assert_array_equal(
-            saved_product.energy_delta_minus, np.array([0.25, 0.25, 0.5, 0.5, 1.0, 1.5])
+        np.testing.assert_allclose(
+            saved_product.energy_delta_minus, expected_center - expected_lower
         )
         self.assertEqual(
             [

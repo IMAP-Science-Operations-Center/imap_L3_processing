@@ -94,9 +94,9 @@ class HitProcessor(Processor):
         return HitElectronDataProduct(
             input_metadata=self.input_metadata,
             epoch=dependencies.ialirt_rates.epoch,
-            energy=(factors.energy_lower_mev + factors.energy_upper_mev) / 2,
-            energy_delta_plus=factors.delta_e_mev / 2,
-            energy_delta_minus=factors.delta_e_mev / 2,
+            energy=factors.energy_center_mev,
+            energy_delta_plus=factors.energy_upper_mev - factors.energy_center_mev,
+            energy_delta_minus=factors.energy_center_mev - factors.energy_lower_mev,
             energy_labels=factors.energy_labels,
             a_side=intensities.a_side,
             a_side_delta_plus=intensities.a_side_delta_plus,
