@@ -132,7 +132,8 @@ class CodiceHiProcessor(Processor):
             sectored_intensities.epoch, sectored_intensities.epoch_delta_plus
         )
 
-        spin_pulse_correction = calculate_spin_pulse_phase_correction(sectored_intensities.epoch)
+        sectored_start_time = sectored_intensities.epoch - sectored_intensities.epoch_delta_minus
+        spin_pulse_correction = calculate_spin_pulse_phase_correction(sectored_start_time)
         spin_angles_in_dps_by_epoch_elevation_spin_sector = (
             sectored_intensities.spin_angles.T[np.newaxis, :, :]
             + CODICE_INSTRUMENT_TO_SC_FRAME_SPIN_ANGLE_OFFSET

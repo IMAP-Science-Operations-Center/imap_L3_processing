@@ -325,7 +325,8 @@ class HitProcessor(Processor):
             ),
         }
 
-        spin_pulse_correction = calculate_spin_pulse_phase_correction(hit_data.epoch)
+        hit_start_time = hit_data.epoch - hit_data.epoch_delta
+        spin_pulse_correction = calculate_spin_pulse_phase_correction(hit_start_time)
         corrected_azimuth = (
             hit_data.azimuth[np.newaxis, :] - spin_pulse_correction[:, np.newaxis]
         ) % 360

@@ -1,5 +1,5 @@
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TypeVar
 from unittest import TestCase
@@ -90,8 +90,10 @@ class TestHitProcessor(TestCase):
         mock_processing_input_collection = Mock()
         mock_processing_input_collection.get_file_paths.return_value = [Path("test/parent_path")]
 
-        epochs = np.array([datetime(2026, 5, 13, 12), datetime(2026, 8, 1, 12)], dtype=object)
-        epoch_deltas = np.array([12, 13])
+        epochs = np.array(
+            [datetime(2026, 7, 8, 15, 52), datetime(2026, 7, 8, 16, 2)], dtype=object
+        )
+        epoch_deltas = np.repeat(timedelta(seconds=300), 2)
         averaged_mag_vectors = [sentinel.mag_vector1, sentinel.mag_vector2]
 
         mock_dependencies = Mock(spec=HITL3SectoredDependencies)
