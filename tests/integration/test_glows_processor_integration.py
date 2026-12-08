@@ -10,7 +10,6 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta
 from functools import partial, wraps
 from pathlib import Path
-from unittest import skipIf
 from unittest.mock import Mock, patch
 
 import imap_data_access
@@ -42,6 +41,7 @@ from imap_l3_processing.models import InputMetadata, VersionMap
 from imap_l3_processing.utils import save_data
 from tests.integration.integration_test_helpers import (
     mock_imap_data_access,
+    requires_imap_api_key,
     run_istp_compliance_check,
 )
 from tests.test_helpers import (
@@ -731,7 +731,7 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
             processor = GlowsProcessor(processing_input, input_metadata)
             processor.process()
 
-    @skipIf(os.getenv("IMAP_API_KEY") is None, "Only runs with prod IMAP_API_KEY")
+    @requires_imap_api_key
     @run_test_in_docker
     def test_run_glows_l3be_against_prod(self):
         logging.basicConfig(

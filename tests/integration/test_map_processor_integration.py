@@ -1,9 +1,7 @@
 import json
 import logging
-import os
 import unittest
 from pathlib import Path
-from unittest import skipUnless
 from unittest.mock import Mock, patch
 
 import imap_data_access
@@ -20,7 +18,10 @@ from spiceypy import spiceypy
 
 import imap_l3_data_processor
 from imap_l3_processing.hi.hi_combined_initializer import HI_COMBINED_DESCRIPTORS
-from tests.integration.integration_test_helpers import mock_imap_data_access
+from tests.integration.integration_test_helpers import (
+    mock_imap_data_access,
+    requires_imap_api_key,
+)
 from tests.integration.utils import parse_dependency_json_files
 from tests.test_helpers import (
     get_run_local_data_path,
@@ -37,7 +38,7 @@ class TestMapIntegration(unittest.TestCase):
     def tearDown(self):
         spiceypy.kclear()
 
-    @skipUnless(os.environ.get("IMAP_API_KEY"), "requires production API key")
+    @requires_imap_api_key
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_lo_l3_with_sdc_pipeline_dependencies(self, mock_parse_cli_arguments):
         all_pivot_angles = [

@@ -19,7 +19,6 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
-from unittest import skipUnless
 
 import imap_data_access
 import numpy as np
@@ -29,13 +28,13 @@ from spacepy.pycdf import CDF
 
 import imap_l3_processing
 from imap_l3_processing.swapi.constants import SWAPI_COARSE_SWEEP_BINS
-from tests.integration.integration_test_helpers import stage_input_file
+from tests.integration.integration_test_helpers import requires_imap_api_key, stage_input_file
 
 SWAPI_INTEGRATION_DATA_DIR = Path(__file__).parent / "test_data" / "swapi"
 
 
 class SwapiProcessorIntegration(unittest.TestCase):
-    @skipUnless(os.environ.get("IMAP_API_KEY"), "requires production API key")
+    @requires_imap_api_key
     def test_proton_sw_with_production_data(self):
         """
         With real data and with full dependency setup, validate that the CDF output
@@ -151,7 +150,7 @@ class SwapiProcessorIntegration(unittest.TestCase):
                 except TypeError:
                     self.assertEqual(expected_value, actual_value, msg=key)
 
-    @skipUnless(os.environ.get("IMAP_API_KEY"), "requires production API key")
+    @requires_imap_api_key
     def test_alpha_sw_with_production_data(self):
         """
         With real data and with full dependency setup, validate that the alpha-sw
@@ -272,7 +271,7 @@ class SwapiProcessorIntegration(unittest.TestCase):
                 except TypeError:
                     self.assertEqual(expected_value, actual_value, msg=key)
 
-    @skipUnless(os.environ.get("IMAP_API_KEY"), "requires production API key")
+    @requires_imap_api_key
     def test_pui_he_with_production_data(self):
         """
         With real data and with full dependency setup, validate that the pui-he
@@ -351,7 +350,7 @@ class SwapiProcessorIntegration(unittest.TestCase):
                 except TypeError:
                     self.assertEqual(expected_value, actual_value, msg=key)
 
-    @skipUnless(os.environ.get("IMAP_API_KEY"), "requires production API key")
+    @requires_imap_api_key
     def test_l3b_with_production_data(self):
         """
         With real data and with full dependency setup, validate that the pui-he
