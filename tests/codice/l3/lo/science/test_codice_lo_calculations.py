@@ -451,16 +451,15 @@ class TestCodiceLoCalculations(unittest.TestCase):
             (num_epochs, num_priorities, num_esa_steps, num_l1_spin_sectors)
         )
         priority_counts[0, 0, 0, 0] = 1.0
-        priority_counts[0, 0, 0, 2] = 0.0
 
         event_buffer_len = 15
         num_events = np.zeros((num_epochs, num_priorities), dtype=int)
         spin_sectors = np.zeros((num_epochs, num_priorities, event_buffer_len), dtype=int)
         energy_steps = np.zeros((num_epochs, num_priorities, event_buffer_len), dtype=int)
 
-        num_events[0, 0] = 3
-        spin_sectors[0, 0, :3] = [0, 12, 2]
-        energy_steps[0, 0, :3] = [0, 0, 0]
+        num_events[0, 0] = 2
+        spin_sectors[0, 0, :2] = [0, 12]
+        energy_steps[0, 0, :2] = [0, 0]
 
         result = calculate_normalization_factor(
             priority_counts, num_events, energy_steps, spin_sectors
@@ -473,13 +472,34 @@ class TestCodiceLoCalculations(unittest.TestCase):
             num_l2_spin_sectors,
         )
         expected = np.full(expected_shape, 0.0)
-        self.assertEqual(1.0, result[0, 0, 0, 0])
-        self.assertEqual(1.0, result[0, 0, 0, 0 + 12])
-        self.assertEqual(1.0, result[0, 0, 0, 2])
-        self.assertEqual(1.0, result[0, 0, 0, 2 + 12])
+        expected[0, 0, 0, (0, 12)] = 1.0
+        np.testing.assert_array_equal(result, expected)
 
-        expected[0, 0, 0, (0, 2, 12, 14)] = 1.0
-        np.testing.assert_equal(result, expected)
+    def test_normalization_factor_is_zero_when_priority_counts_zero_and_direct_events_present(
+        self,
+    ):
+        num_epochs = 2
+        num_priorities = 7
+        num_esa_steps = 128
+        num_l1_spin_sectors = 12
+        priority_counts = np.zeros(
+            (num_epochs, num_priorities, num_esa_steps, num_l1_spin_sectors)
+        )
+
+        event_buffer_len = 15
+        num_events = np.zeros((num_epochs, num_priorities), dtype=int)
+        spin_sectors = np.zeros((num_epochs, num_priorities, event_buffer_len), dtype=int)
+        energy_steps = np.zeros((num_epochs, num_priorities, event_buffer_len), dtype=int)
+
+        num_events[0, 0] = 3
+        spin_sectors[0, 0, :3] = [0, 12, 0]
+        energy_steps[0, 0, :3] = [0, 0, 0]
+
+        result = calculate_normalization_factor(
+            priority_counts, num_events, energy_steps, spin_sectors
+        )
+
+        np.testing.assert_array_equal(result, np.zeros((2, 7, 128, 24)))
 
     def test_normalization_factor_is_fill_when_priority_nonzero_and_direct_zero(self):
         num_epochs = 2

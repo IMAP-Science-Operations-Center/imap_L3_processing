@@ -155,10 +155,11 @@ def calculate_normalization_factor(
     division_result = np.zeros(numerator.shape, dtype=float)
     np.divide(numerator, denominator, out=division_result, where=denominator != 0)
 
-    output = np.zeros_like(division_result)
-    output[denominator != 0] = np.maximum(1.0, division_result[denominator != 0])
-    output[(denominator == 0) & (numerator == 0)] = 0.0
-    output[(denominator == 0) & (numerator != 0)] = np.nan
+    has_direct_events = denominator != 0
+    output = np.empty_like(division_result)
+    output[has_direct_events] = np.maximum(1.0, division_result[has_direct_events])
+    output[numerator == 0] = 0.0
+    output[~has_direct_events & (numerator != 0)] = np.nan
     return output
 
 
