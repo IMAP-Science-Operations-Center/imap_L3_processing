@@ -16,7 +16,6 @@ import multiprocessing
 import os
 import types
 import unittest
-from datetime import timedelta
 
 import numpy as np
 
@@ -51,7 +50,6 @@ from tests.swapi._helpers import (
     NOMINAL_TEST_EPOCH_TT2000,
     load_swapi_response,
 )
-from tests.test_helpers import run_periodically
 
 _N_BINS_PER_SWEEP = 62
 _N_SWEEPS = 5
@@ -116,7 +114,6 @@ _N_TRIALS = 1000
 _NORMALIZED_ERROR_WIDTH_TOLERANCE = 0.10
 # a bit high as a consequence of the 10 Hz noise floor added
 _NORMALIZED_ERROR_BIAS_TOLERANCE = 0.40
-_PERIODIC_FREQUENCY = timedelta(days=7)
 
 _RTN_AXES = ("R", "T", "N")
 
@@ -359,7 +356,6 @@ class ProtonUncertaintyCalibration(unittest.TestCase):
     zero mean — against its truth value under Poisson + log-normal +
     noise-floor noise."""
 
-    @run_periodically(_PERIODIC_FREQUENCY)
     def test_proton_normalized_errors_are_standard(self):
         _initialize_worker_state(with_alpha=False)
         accumulator, n_good = _run_mc_in_parallel(_N_TRIALS)
@@ -376,7 +372,6 @@ class AlphaUncertaintyCalibration(unittest.TestCase):
     zero mean — against its truth value under Poisson + log-normal +
     noise-floor noise."""
 
-    @run_periodically(_PERIODIC_FREQUENCY)
     def test_alpha_normalized_errors_are_standard(self):
         _initialize_worker_state(with_alpha=True)
         accumulator, n_good = _run_mc_in_parallel(_N_TRIALS)

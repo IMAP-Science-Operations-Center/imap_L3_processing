@@ -2,7 +2,6 @@ import os
 import subprocess
 import sys
 import unittest
-from datetime import timedelta
 from pathlib import Path
 
 from imap_data_access import (
@@ -15,14 +14,12 @@ from tests.test_helpers import (
     get_integration_test_data_path,
     get_run_local_data_path,
     get_test_data_path,
-    run_periodically,
 )
 
 SWE_OUTPUT_DATA_DIR = get_run_local_data_path("swe_integration")
 
 
 class SweProcessorIntegration(unittest.TestCase):
-    @run_periodically(timedelta(days=7))
     def test_swe_processor_with_local_data(self):
         root_dir = Path(imap_l3_processing.__file__).parent.parent
         os.chdir(root_dir)

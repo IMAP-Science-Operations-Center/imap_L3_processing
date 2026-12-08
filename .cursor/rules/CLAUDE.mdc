@@ -100,7 +100,7 @@ Read these before writing new tests so you reuse existing helpers instead of rei
 - **Assertions and matchers:** `NumpyArrayMatcher` (numpy-aware argument matching in `assert_called_with`), `assert_dict_close`, `assert_dataclass_fields`.
 - **Mocks and fakes:** `create_dataclass_mock`, `create_mock_query_results` and `create_mock_version_map` (for `imap_data_access` queries), `environment_variables` decorator.
 - **Builders:** SWE-specific builders such as `build_swe_configuration`, `build_moments`, `build_moment_fit_results`, `build_swe_moment_data`.
-- **Utilities:** `with_tempdir`, `run_periodically` (tests that only run on a schedule).
+- **Utilities:** `with_tempdir`.
 
 ### Base test cases
 

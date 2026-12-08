@@ -2,7 +2,6 @@ import json
 import logging
 import os
 import unittest
-from datetime import timedelta
 from pathlib import Path
 from unittest import skipUnless
 from unittest.mock import Mock, patch
@@ -26,7 +25,6 @@ from tests.integration.utils import parse_dependency_json_files
 from tests.test_helpers import (
     get_run_local_data_path,
     get_test_data_path,
-    run_periodically,
 )
 
 INTEGRATION_TEST_DATA_PATH = Path(__file__).parent / "test_data"
@@ -40,7 +38,6 @@ class TestMapIntegration(unittest.TestCase):
         spiceypy.kclear()
 
     @skipUnless(os.environ.get("IMAP_API_KEY"), "requires production API key")
-    @run_periodically(timedelta(days=14))
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_lo_l3_with_sdc_pipeline_dependencies(self, mock_parse_cli_arguments):
         all_pivot_angles = [
@@ -512,7 +509,6 @@ class TestMapIntegration(unittest.TestCase):
                 self.assertEqual(expected_ena_parents, set(cdf.attrs["Parents"]))
                 self.assertEqual("ECLIPJ2000", str(cdf.attrs["Spice_reference_frame"]))
 
-    @run_periodically(timedelta(days=3))
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_ultra_all_sp_maps(self, mock_parse_cli_arguments):
         ultra_test_data_dir = INTEGRATION_TEST_DATA_PATH / "ultra"
@@ -573,7 +569,6 @@ class TestMapIntegration(unittest.TestCase):
                 self.assertEqual(expected_parents, set(cdf.attrs["Parents"]))
                 self.assertIn("survival_probability", cdf)
 
-    @run_periodically(timedelta(days=7))
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_ultra_combined_sp_maps(self, mock_parse_cli_arguments):
         ultra_imap_data_dir = get_run_local_data_path("ultra/integration_data")
@@ -639,7 +634,6 @@ class TestMapIntegration(unittest.TestCase):
             with CDF(str(expected_sp_map_path)) as cdf:
                 self.assertEqual(expected_parents, set(cdf.attrs["Parents"]))
 
-    @run_periodically(timedelta(days=7))
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_ultra_combined_nsp_maps(self, mock_parse_cli_arguments):
         ultra_imap_data_dir = get_run_local_data_path("ultra/integration_data")
