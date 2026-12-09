@@ -31,9 +31,10 @@ class TestUtils(unittest.TestCase):
         if os.path.exists("imap_hi_l1c_pointing-set_20250101-repoint01111_v000.cdf"):
             os.remove("imap_hi_l1c_pointing-set_20250101-repoint01111_v000.cdf")
 
-    def test_read_l1c_data(self):
+    @with_tempdir
+    def test_read_l1c_data(self, temp_dir: Path):
         rng = np.random.default_rng()
-        pathname = "imap_hi_l1c_pointing-set_20250101-repoint01111_v000.cdf"
+        pathname = str(temp_dir / "imap_hi_l1c_pointing-set_20250101-repoint01111_v000.cdf")
 
         cases = ["exposure_times", "exposure_time"]
 
@@ -69,7 +70,7 @@ class TestUtils(unittest.TestCase):
                     np.testing.assert_array_equal(hae_longitude, result.hae_longitude)
                     np.testing.assert_array_equal(hae_latitude, result.hae_latitude)
 
-            self.tearDown()
+            os.remove(pathname)
 
     def test_read_hi_l1c_fill_values_create_nan_data(self):
         path = (

@@ -121,7 +121,7 @@ class TestMapIntegration(unittest.TestCase):
             ),
             ("isn-h-sf-nsp-ram-hae-6deg-1yr", all_pivot_angles, isn_map_variables),
         ]
-        lo_imap_data_dir = get_run_local_data_path("lo/integration_data")
+        lo_imap_data_dir = get_run_local_data_path(f"lo/integration_data/{self._testMethodName}")
         lo_sdc_pipeline_test_data_dir = (
             INTEGRATION_TEST_DATA_PATH / "lo/sdc_pipeline_dependency_inputs_2025"
         )
@@ -198,7 +198,7 @@ class TestMapIntegration(unittest.TestCase):
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_hi_all_sp_maps_single_sensor(self, mock_parse_cli_arguments):
         hi_test_data_dir = INTEGRATION_TEST_DATA_PATH / "hi"
-        hi_imap_data_dir = get_run_local_data_path("hi/integration_data")
+        hi_imap_data_dir = get_run_local_data_path(f"hi/integration_data/{self._testMethodName}")
 
         input_files = [
             hi_test_data_dir
@@ -393,7 +393,7 @@ class TestMapIntegration(unittest.TestCase):
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_hi_combined_sensor(self, mock_parse_cli_arguments):
         hi_test_data_dir = INTEGRATION_TEST_DATA_PATH / "hi"
-        hi_imap_data_dir = get_run_local_data_path("hi/integration_data")
+        hi_imap_data_dir = get_run_local_data_path(f"hi/integration_data/{self._testMethodName}")
 
         sp_files = [
             "imap_hi_l3_h45-ena-h-hf-sp-ram-hae-6deg-1yr_20250415_v001.cdf",
@@ -467,7 +467,7 @@ class TestMapIntegration(unittest.TestCase):
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_lo_isn_maps(self, mock_parse_cli_arguments):
         lo_test_data_dir = INTEGRATION_TEST_DATA_PATH / "lo"
-        lo_imap_data_dir = get_run_local_data_path("lo/integration_data")
+        lo_imap_data_dir = get_run_local_data_path(f"lo/integration_data/{self._testMethodName}")
 
         input_file = "imap_lo_l2_l090-enanbs-h-sf-nsp-ram-hae-6deg-1yr_20250415_v000.cdf"
         descriptor = "l090-isn-h-sf-nsp-ram-hae-6deg-1yr"
@@ -516,7 +516,9 @@ class TestMapIntegration(unittest.TestCase):
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_ultra_all_sp_maps(self, mock_parse_cli_arguments):
         ultra_test_data_dir = INTEGRATION_TEST_DATA_PATH / "ultra"
-        ultra_imap_data_dir = get_run_local_data_path("ultra/integration_data")
+        ultra_imap_data_dir = get_run_local_data_path(
+            f"ultra/integration_data/{self._testMethodName}"
+        )
 
         input_files = [
             ultra_test_data_dir
@@ -576,7 +578,9 @@ class TestMapIntegration(unittest.TestCase):
     @run_periodically(timedelta(days=7))
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_ultra_combined_sp_maps(self, mock_parse_cli_arguments):
-        ultra_imap_data_dir = get_run_local_data_path("ultra/integration_data")
+        ultra_imap_data_dir = get_run_local_data_path(
+            f"ultra/integration_data/{self._testMethodName}"
+        )
         ultra_path = INTEGRATION_TEST_DATA_PATH / "ultra"
 
         ancil_files = [
@@ -642,7 +646,9 @@ class TestMapIntegration(unittest.TestCase):
     @run_periodically(timedelta(days=7))
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_ultra_combined_nsp_maps(self, mock_parse_cli_arguments):
-        ultra_imap_data_dir = get_run_local_data_path("ultra/integration_data")
+        ultra_imap_data_dir = get_run_local_data_path(
+            f"ultra/integration_data/{self._testMethodName}"
+        )
         ultra_path = INTEGRATION_TEST_DATA_PATH / "ultra"
 
         ancil_files = [

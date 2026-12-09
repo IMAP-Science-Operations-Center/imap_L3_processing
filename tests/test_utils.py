@@ -563,8 +563,9 @@ class TestUtils(TestCase):
         returned = download_external_dependency(expected_url, expected_filename)
         self.assertIsNone(returned)
 
-    def test_read_l1d_mag_data(self):
-        file_name_as_str = "test_cdf.cdf"
+    @with_tempdir
+    def test_read_l1d_mag_data(self, tmpdir: Path):
+        file_name_as_str = str(tmpdir / "test_cdf.cdf")
         file_name_as_path = Path(file_name_as_str)
 
         epoch = np.array([datetime(2010, 1, 1, 0, 0, 46)])
