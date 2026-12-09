@@ -1553,11 +1553,12 @@ class TestCodiceLoProcessor(unittest.TestCase):
             half_spin_per_esa_step=l3a_de_half_spin_per_esa_step,
             epoch=np.array(
                 [
-                    datetime(2026, 5, 13, 12),
-                    datetime(2026, 8, 1, 12),
+                    datetime(2026, 7, 8, 15, 51),
+                    datetime(2026, 7, 8, 16, 55),
                     datetime(2026, 10, 15, 12),
                 ]
             ),
+            epoch_delta=np.repeat(120 * 10**9, 3),
             spin_angle_bin_delta=sentinel.spin_angle_bin_delta,
             spin_angle_bin=np.array([30, 90, 170, 350, 315]),
             codice_flags=np.array([1, 2, 3, 4], np.uint16),
@@ -1675,7 +1676,7 @@ class TestCodiceLoProcessor(unittest.TestCase):
         np.testing.assert_array_equal(
             l3b_3d_distribution_data_product.epoch, mock_l3a_direct_event_data.epoch
         )
-        self.assertEqual(
+        np.testing.assert_array_equal(
             mock_l3a_direct_event_data.epoch_delta,
             l3b_3d_distribution_data_product.epoch_delta,
         )

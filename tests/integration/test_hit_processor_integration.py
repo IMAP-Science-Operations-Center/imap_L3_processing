@@ -60,6 +60,7 @@ class HitProcessorIntegration(unittest.TestCase):
                 expected_output_path.exists(),
                 f"Expected file {expected_output_path.name} not found",
             )
+            return expected_output_path
 
         return expected_output_path
 
@@ -70,13 +71,29 @@ class HitProcessorIntegration(unittest.TestCase):
             get_test_data_path("hit/imap_mag_l1d_norm-dsrf_20260228_v005.cdf"),
             get_test_data_path("hit/imap_mag_l2_norm-dsrf_20260228_v002.cdf"),
         ]
-        self._run_hit_l3_product(
+        l2_path = input_files[0]
+        with CDF(str(l2_path)) as l2_cdf:
+            l2_azimuth = l2_cdf["azimuth"][...]
+        expected_azimuth = np.tile((l2_azimuth - 1.0336) % 360, (144, 1))
+
+        output_path = self._run_hit_l3_product(
             mock_parse_cli_arguments,
             input_files,
             "hit_integration",
             "macropixel",
             "20260228",
         )
+
+        with CDF(str(output_path)) as cdf:
+            self.assertTrue(cdf["azimuth"].rv())
+            self.assertEqual((144, 15), cdf["azimuth"].shape)
+            np.testing.assert_allclose(cdf["azimuth"][...], expected_azimuth, rtol=1e-6)
+            self.assertEqual("epoch", cdf["azimuth"].attrs["DEPEND_0"])
+            self.assertEqual("azimuth_label", cdf["azimuth"].attrs["LABL_PTR_1"])
+            self.assertFalse(cdf["azimuth_label"].rv())
+            np.testing.assert_array_equal(
+                cdf["azimuth_label"][...], [f"Sector {sector}" for sector in range(15)]
+            )
 
     @patch("imap_l3_data_processor._parse_cli_arguments")
     def test_hit_direct_events_product(self, mock_parse_cli_arguments: Mock) -> None:

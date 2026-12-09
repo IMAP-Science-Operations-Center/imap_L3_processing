@@ -79,7 +79,7 @@ class TestHitPitchAngleDataProduct(TestCase):
             sentinel.iron_energy_delta_minus,
             mock_measurement_pitch_angle,
             sentinel.measurement_gyrophase,
-            np.array([10, 180, 350]),
+            np.array([[10, 180, 350]]),
             np.array([10.25, 90.75, 170.5]),
             sentinel.quality_flags,
         )
@@ -267,9 +267,9 @@ class TestHitPitchAngleDataProduct(TestCase):
                     "Fe Energy Label 4",
                 ],
             ),
-            DataProductVariable("azimuth", NumpyArrayMatcher(np.array([10, 180, 350]))),
+            DataProductVariable("azimuth", NumpyArrayMatcher(np.array([[10, 180, 350]]))),
             DataProductVariable("zenith", NumpyArrayMatcher(np.array([10.25, 90.75, 170.5]))),
-            DataProductVariable("azimuth_label", ["10.0", "180.0", "350.0"]),
+            DataProductVariable("azimuth_label", ["Sector 0", "Sector 1", "Sector 2"]),
             DataProductVariable("zenith_label", ["10.25", "90.75", "170.5"]),
             DataProductVariable("hit_flags", sentinel.quality_flags),
         ]

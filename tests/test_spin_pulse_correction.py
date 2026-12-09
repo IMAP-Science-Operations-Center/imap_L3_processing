@@ -3,7 +3,7 @@ from datetime import datetime
 
 import numpy as np
 
-from imap_l3_processing.codice.spin_pulse_correction import (
+from imap_l3_processing.spin_pulse_correction import (
     calculate_spin_pulse_phase_correction,
 )
 

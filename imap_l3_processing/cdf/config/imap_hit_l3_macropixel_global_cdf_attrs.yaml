@@ -1,5 +1,9 @@
 imap_hit_l3_macropixel:
   Data_level: "3"
   Instrument_type: Particles (space)
-  Data_type: L3_Macropixel>Level-3 Science data
+  Data_type: L3_Macropixel>Level-3 macropixel pitch angle distributions
   Logical_source_description: IMAP Mission HIT Instrument Level-3 Macropixel Intensity Science Data
+  MODS:
+    - >-
+      Major version 2, Dec. 4, 2026 - Use time-dependent azimuths corrected for the early spacecraft spin pulse
+      before calculating pitch angle and gyrophase. Azimuth label now holds spin sector indices.

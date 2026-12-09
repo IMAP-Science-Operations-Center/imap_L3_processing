@@ -297,6 +297,7 @@ class CodiceHiL3PitchAngleDataProduct(DataProduct):
 class CodiceHiL2SectoredIntensitiesData:
     epoch: ndarray
     epoch_delta_plus: ndarray
+    epoch_delta_minus: ndarray
     spin_angles: ndarray
     elevation_angle: ndarray
     data_quality: ndarray
@@ -328,6 +329,9 @@ class CodiceHiL2SectoredIntensitiesData:
             }
             data["epoch_delta_plus"] = np.array(
                 [timedelta(seconds=ns / 1e9) for ns in cdf["epoch_delta_plus"][...]]
+            )
+            data["epoch_delta_minus"] = np.array(
+                [timedelta(seconds=ns / 1e9) for ns in cdf["epoch_delta_minus"][...]]
             )
             data["quality_flags"] = (
                 cdf[CODICE_L2_QUALITY_FLAG_VAR_NAME][...]

@@ -1,4 +1,5 @@
 from collections import namedtuple
+from datetime import timedelta
 
 import numpy as np
 from imap_data_access.processing_input import ProcessingInputCollection
@@ -43,12 +44,12 @@ from imap_l3_processing.codice.l3.lo.science.codice_lo_calculations import (
     rebin_to_counts_by_species_elevation_and_spin_sector,
 )
 from imap_l3_processing.codice.quality_flags import CodiceL2FlagsMask
-from imap_l3_processing.codice.spin_pulse_correction import (
-    calculate_spin_pulse_phase_correction,
-)
 from imap_l3_processing.data_utils import safe_divide
 from imap_l3_processing.models import InputMetadata
 from imap_l3_processing.processor import Processor
+from imap_l3_processing.spin_pulse_correction import (
+    calculate_spin_pulse_phase_correction,
+)
 from imap_l3_processing.utils import save_data
 
 PriorityRate = namedtuple("PriorityRate", ("epoch", "energy_table", "priority_count"))
@@ -456,9 +457,10 @@ class CodiceLoProcessor(Processor):
         offset_degrees = (
             get_spacecraft_to_instrument_spin_phase_offset(SpiceFrame.IMAP_CODICE) * 360 - 180
         )
-        spin_pulse_correction = calculate_spin_pulse_phase_correction(
-            dependencies.l3a_direct_event_data.epoch
-        )
+        direct_event_start_time = np.frompyfunc(
+            lambda epoch, delta: epoch - timedelta(seconds=delta / 1e9), 2, 1
+        )(dependencies.l3a_direct_event_data.epoch, dependencies.l3a_direct_event_data.epoch_delta)
+        spin_pulse_correction = calculate_spin_pulse_phase_correction(direct_event_start_time)
         spin_angle_bins_in_dps = (
             dependencies.l3a_direct_event_data.spin_angle_bin[np.newaxis, :]
             + offset_degrees

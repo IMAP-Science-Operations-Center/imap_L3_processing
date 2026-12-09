@@ -344,13 +344,13 @@ class TestCodiceHiProcessor(unittest.TestCase):
         rng = np.random.default_rng()
         epoch = np.array(
             [
-                datetime(2026, 5, 13, 12),
-                datetime(2026, 8, 1, 12),
+                datetime(2026, 7, 8, 15, 51),
+                datetime(2026, 7, 8, 15, 55),
                 datetime(2026, 10, 15, 12),
             ],
             dtype=object,
         )
-        epoch_delta = np.full(epoch.shape, timedelta(days=0.5))
+        epoch_delta = np.full(epoch.shape, timedelta(seconds=120))
 
         rebinned_mag_data = rng.random((len(epoch), 3))
         mag_l1d_data = Mock()
@@ -392,6 +392,7 @@ class TestCodiceHiProcessor(unittest.TestCase):
         codice_l2_data = CodiceHiL2SectoredIntensitiesData(
             epoch=epoch,
             epoch_delta_plus=epoch_delta,
+            epoch_delta_minus=epoch_delta,
             data_quality=sentinel.data_quality,
             elevation_angle=np.array([270, 15]),
             spin_angles=np.array([[15, 45], [75, 105], [135, 314]]),
