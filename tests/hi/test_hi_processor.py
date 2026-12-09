@@ -21,7 +21,7 @@ from imap_l3_processing.maps.map_models import (
 )
 from imap_l3_processing.models import InputMetadata, Instrument
 from tests.maps.test_builders import create_rectangular_intensity_map_data
-from tests.test_helpers import get_test_data_path, run_periodically
+from tests.test_helpers import get_test_data_path
 
 
 class TestHiProcessor(unittest.TestCase):
@@ -133,7 +133,6 @@ class TestHiProcessor(unittest.TestCase):
 
         self.assertEqual([mock_save_data.return_value], product)
 
-    @run_periodically(timedelta(days=3))
     def test_spectral_fit_against_validation_data(self):
         test_cases = [
             (

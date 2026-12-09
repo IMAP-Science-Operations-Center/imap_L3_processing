@@ -10,7 +10,6 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta
 from functools import partial, wraps
 from pathlib import Path
-from unittest import skipIf
 from unittest.mock import Mock, patch
 
 import imap_data_access
@@ -42,6 +41,7 @@ from imap_l3_processing.models import InputMetadata, VersionMap
 from imap_l3_processing.utils import save_data
 from tests.integration.integration_test_helpers import (
     mock_imap_data_access,
+    requires_imap_api_key,
     run_istp_compliance_check,
 )
 from tests.test_helpers import (
@@ -49,7 +49,6 @@ from tests.test_helpers import (
     get_run_local_data_path,
     get_test_data_path,
     get_test_instrument_team_data_path,
-    run_periodically,
     with_tempdir,
 )
 
@@ -348,7 +347,6 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
 
         self.assertIsNone(l3a_output)
 
-    @run_periodically(timedelta(days=14))
     @run_test_in_docker
     def test_l3bcde_first_time_processing(self):
         input_files = [
@@ -512,7 +510,6 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
                     msg=str(file_path.construct_path()),
                 )
 
-    @run_periodically(timedelta(days=14))
     @run_test_in_docker
     def test_l3bcde_automatic_reprocessing(self):
         new_l3a_file = GLOWS_TEST_DATA / "imap_glows_l3a_hist_20251118-repoint00052_v001.cdf"
@@ -629,7 +626,6 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
                     msg=str(file_path.construct_path()),
                 )
 
-    @run_periodically(timedelta(days=14))
     @run_test_in_docker
     def test_glows_l3abcde_from_l2(self):
         ancillary_file_paths = [
@@ -735,7 +731,7 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
             processor = GlowsProcessor(processing_input, input_metadata)
             processor.process()
 
-    @skipIf(os.getenv("IMAP_API_KEY") is None, "Only runs with prod IMAP_API_KEY")
+    @requires_imap_api_key
     @run_test_in_docker
     def test_run_glows_l3be_against_prod(self):
         logging.basicConfig(

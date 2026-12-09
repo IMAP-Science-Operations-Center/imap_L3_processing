@@ -90,26 +90,65 @@ float64...` or `spiceypy` errors like `SpiceNOLEAPSECONDS`/`SpiceMISSINGTIMEINFO
 
 ### Running tests
 
-- Running the test suite requires the Git LFS data described above: run `git lfs pull` first.
-  Skipping this step will cause tests to fail.
-- `uv run pytest` runs the full suite. `uv run python -m unittest discover tests` also works,
-  since the suite is written with `unittest.TestCase`.
-- To run tests for a single instrument, point either of the above at its directory, e.g.
-  `uv run pytest tests/swapi`.
+Running the test suite requires the Git LFS data described above: run `git lfs pull` first.
+Skipping this step will cause tests to fail.
+
+The tests are split into two suites. `tests/conftest.py` tags every test automatically based on
+where it lives, so new tests need no marker:
+
+| Command                        | Runs                                                             |
+|--------------------------------|------------------------------------------------------------------|
+| `uv run pytest`                | Unit tests only: everything outside `tests/integration/` (default) |
+| `uv run pytest -m integration` | Integration tests only: everything under `tests/integration/`    |
+| `uv run pytest -m all`         | Both suites                                                      |
+
+- Run the unit tests while developing; they finish in about a minute. The integration tests run
+  full processors end-to-end against real data and take much longer. Run them once before opening
+  a pull request, or leave them to CI.
+- Paths narrow the selection, but the marker still applies. `uv run pytest tests/swapi` runs the
+  SWAPI unit tests, and
+  `uv run pytest -m integration tests/integration/test_swe_processor_integration.py` runs a single
+  integration module. Pointing `uv run pytest` at an integration file without `-m integration`
+  (or `-m all`) deselects all of its tests.
+- `uv run python -m unittest discover tests` ignores pytest markers and runs every test,
+  integration tests included.
+- `pytest-xdist` is installed (`-n auto`), but is not currently used in CI or recommended locally,
+  as some tests are not yet safe to run in parallel (TODO).
+
+#### Integration test requirements
+
+- Tests decorated with `@requires_imap_api_key` (from `tests/integration/integration_test_helpers.py`)
+  query the production SDC and need the `IMAP_API_KEY` environment variable. They fail, rather than
+  skip, when it is not set.
 - Tests decorated with `@run_test_in_docker` in
   `tests/integration/test_glows_processor_integration.py`
   (`test_l3bcde_first_time_processing`, `test_l3bcde_automatic_reprocessing`,
   `test_glows_l3abcde_from_l2`, and `test_run_glows_l3be_against_prod`) build and run
   `Dockerfile_glows_integration`. They need a running Docker daemon. If Docker is not
-  available, skip them:
+  available, deselect them:
 
   ```
-  uv run pytest -k "not test_l3bcde_first_time_processing and not test_l3bcde_automatic_reprocessing and not test_glows_l3abcde_from_l2 and not test_run_glows_l3be_against_prod"
+  uv run pytest -m integration -k "not test_l3bcde_first_time_processing and not test_l3bcde_automatic_reprocessing and not test_glows_l3abcde_from_l2 and not test_run_glows_l3be_against_prod"
   ```
 
   A `failed to connect to the docker API` error from these tests means Docker is not running.
-- `pytest-xdist` is installed (`-n auto`), but is not currently used in CI or recommended locally,
-  as some tests are not yet safe to run in parallel (TODO).
+
+### Continuous integration
+
+- The **Unit tests** workflow (`.github/workflows/test.yml`) runs automatically on every pull
+  request and on pushes to `main`, with one job per instrument. It has no access to secrets.
+- The **Integration tests** workflow (`.github/workflows/integration_tests.yml`) runs on pull
+  requests (via `pull_request_target`, so pull requests from forks are covered too), on pushes to
+  `main`, and on manual dispatch. Its jobs use the `integration-tests` GitHub environment, which
+  holds `IMAP_API_KEY` and requires a maintainer's approval before each run: open the pending run
+  and choose **Review deployments** → **Approve and deploy**. Maintainers may approve runs for their
+  own pull requests, and every new commit needs a new approval.
+- Approving a run executes the pull request's code with the production API key. Before approving a
+  pull request from someone else, check its diff for anything that could expose the key, such as
+  changes to test helpers, `tests/conftest.py`, `pyproject.toml`, new dependencies, or new network
+  calls.
+- `pull_request_target` always uses the workflow file from `main`, so changes to
+  `integration_tests.yml` made in a pull request only take effect after it is merged.
 
 ### Linting
 

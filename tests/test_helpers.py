@@ -2,12 +2,10 @@ import json
 import os
 import tempfile
 from collections.abc import Callable
-from dataclasses import dataclass, fields
-from datetime import datetime, timedelta
-from functools import wraps
+from dataclasses import fields
+from datetime import datetime
 from pathlib import Path
 from typing import TypeVar
-from unittest import SkipTest
 from unittest.mock import Mock
 
 import imap_data_access
@@ -317,47 +315,6 @@ def create_mock_version_map(
     minor_version: int | None = 1,
 ):
     return VersionMap({descriptor: Version(major_version, minor_version)})
-
-
-@dataclass
-class PeriodicallyRunTest:
-    test_name: str
-    frequency: str
-    last_run: str | None
-
-
-def run_periodically(frequency: timedelta):
-    def run_periodically_decorator(test_item):
-        @wraps(test_item)
-        def test_thing(*args):
-            periodically_run_tests_path = Path(__file__).parent / "periodically_run_tests.json"
-            periodically_run_tests = json.loads(periodically_run_tests_path.read_text())
-
-            last_run = periodically_run_tests.get(test_item.__name__)
-
-            if last_run is not None and not os.getenv("RUN_ALL_EXPENSIVE_TESTS"):
-                last_run_time = datetime.fromisoformat(last_run) + frequency
-                if datetime.now() < last_run_time:
-                    raise SkipTest(
-                        f"Skipping expensive test, {test_item.__name__}, because it passed recently"
-                    )
-
-            try:
-                test_item(*args)
-                periodically_run_tests[test_item.__name__] = datetime.now().isoformat()
-                periodically_run_tests_path.write_text(
-                    json.dumps(periodically_run_tests, indent=4)
-                )
-            except Exception:
-                periodically_run_tests[test_item.__name__] = None
-                periodically_run_tests_path.write_text(
-                    json.dumps(periodically_run_tests, indent=4)
-                )
-                raise
-
-        return test_thing
-
-    return run_periodically_decorator
 
 
 def with_tempdir(fn: Callable) -> Callable:

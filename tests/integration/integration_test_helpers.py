@@ -3,6 +3,7 @@ import os
 import shutil
 from collections import defaultdict
 from collections.abc import Callable
+from functools import wraps
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.parse import urlparse
@@ -20,6 +21,18 @@ from requests import Response
 from imap_l3_processing.glows.l3bc.models import OMNI2_URL
 from imap_l3_processing.utils import get_version_from_query_result
 from tests.test_helpers import create_mock_query_results
+
+
+def requires_imap_api_key(test: Callable) -> Callable:
+    @wraps(test)
+    def wrapper(*args: object, **kwargs: object) -> object:
+        if not os.environ.get("IMAP_API_KEY"):
+            raise AssertionError(
+                f"{test.__name__} requires the IMAP_API_KEY environment variable to be set"
+            )
+        return test(*args, **kwargs)
+
+    return wrapper
 
 
 class ImapQueryPatcher:

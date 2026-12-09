@@ -37,33 +37,49 @@ Every change to production code should be driven by, and covered by, a test. See
 
 ## Running the tests (with `uv`)
 
-Tests use the standard-library `unittest` framework and are run with `unittest`. Many fixtures (calibration `.dat` files, SPICE kernels) are stored in **Git LFS** — run `git lfs pull` first, or tests fail with confusing parse/SPICE errors.
+Tests are written with the standard-library `unittest` framework and run with `pytest`. Many fixtures (calibration `.dat` files, SPICE kernels) are stored in **Git LFS** — run `git lfs pull` first, or tests fail with confusing parse/SPICE errors.
+
+`tests/conftest.py` tags every test with the `unit` or `integration` marker based on its location (`tests/integration/` → `integration`), plus `all`. `pyproject.toml` selects `-m unit` by default.
 
 ```bash
-# Run the full suite
-uv run python -m unittest discover tests
+# Run the unit tests (default)
+uv run pytest
+
+# Run the integration tests
+uv run pytest -m integration
+
+# Run everything
+uv run pytest -m all
 
 # Run one instrument's unit tests
-uv run python -m unittest discover -s tests/swe -t .
+uv run pytest tests/swe
 
-# Run one instrument's integration test
-uv run python -m unittest tests.integration.test_swe_processor_integration
+# Run one instrument's integration test (the marker is required, or every test is deselected)
+uv run pytest -m integration tests/integration/test_swe_processor_integration.py
 
 # Run a single test module, case, or method
-uv run python -m unittest tests.swe.test_swe_processor
-uv run python -m unittest tests.swe.test_swe_processor.TestSweProcessor
-uv run python -m unittest tests.swe.test_swe_processor.TestSweProcessor.test_some_behavior
+uv run pytest tests/swe/test_swe_processor.py
+uv run pytest tests/swe/test_swe_processor.py::TestSweProcessor
+uv run pytest tests/swe/test_swe_processor.py::TestSweProcessor::test_some_behavior
 ```
 
-Tests live under `tests/`, mirroring the `imap_l3_processing/` package layout (e.g. `imap_l3_processing/swe/swe_processor.py` → `tests/swe/test_swe_processor.py`). Integration tests that run a full processor end-to-end against real data live in `tests/integration/`. When discovering a subdirectory, pass `-t .` so test modules import as `tests.<instrument>...`.
+`uv run python -m unittest discover tests` ignores the markers and runs every test, integration tests included.
 
-The tests decorated with `@run_test_in_docker` in `tests/integration/test_glows_processor_integration.py` (`test_l3bcde_first_time_processing`, `test_l3bcde_automatic_reprocessing`, `test_glows_l3abcde_from_l2`, `test_run_glows_l3be_against_prod`) build and run `Dockerfile_glows_integration` and need a running Docker daemon. If Docker is not available, skip them:
+**Run only the unit tests during development.** The integration tests are expensive, so never run them (`-m integration`, `-m all`, an integration file, or `unittest discover`) while a task is in progress. Only after the task is fully complete, ask the user whether they want the integration tests run.
+
+Tests live under `tests/`, mirroring the `imap_l3_processing/` package layout (e.g. `imap_l3_processing/swe/swe_processor.py` → `tests/swe/test_swe_processor.py`). Integration tests that run a full processor end-to-end against real data live in `tests/integration/`; new tests there are marked `integration` automatically.
+
+Integration tests decorated with `@requires_imap_api_key` (`tests/integration/integration_test_helpers.py`) query the production SDC and fail if `IMAP_API_KEY` is not set.
+
+The tests decorated with `@run_test_in_docker` in `tests/integration/test_glows_processor_integration.py` (`test_l3bcde_first_time_processing`, `test_l3bcde_automatic_reprocessing`, `test_glows_l3abcde_from_l2`, `test_run_glows_l3be_against_prod`) build and run `Dockerfile_glows_integration` and need a running Docker daemon. If Docker is not available, deselect them:
 
 ```bash
-uv run pytest -k "not test_l3bcde_first_time_processing and not test_l3bcde_automatic_reprocessing and not test_glows_l3abcde_from_l2 and not test_run_glows_l3be_against_prod"
+uv run pytest -m integration -k "not test_l3bcde_first_time_processing and not test_l3bcde_automatic_reprocessing and not test_glows_l3abcde_from_l2 and not test_run_glows_l3be_against_prod"
 ```
 
-A `failed to connect to the docker API` error from these tests means Docker is not running. Leave them skipped.
+A `failed to connect to the docker API` error from these tests means Docker is not running. Leave them deselected.
+
+In CI, `.github/workflows/test.yml` runs the unit tests automatically on every pull request. `.github/workflows/integration_tests.yml` runs the integration tests via `pull_request_target` in the `integration-tests` environment, which holds `IMAP_API_KEY` and requires a maintainer to approve each run.
 
 ## Linting and formatting
 
@@ -96,7 +112,7 @@ Read these before writing new tests so you reuse existing helpers instead of rei
 - **Assertions and matchers:** `NumpyArrayMatcher` (numpy-aware argument matching in `assert_called_with`), `assert_dict_close`, `assert_dataclass_fields`.
 - **Mocks and fakes:** `create_dataclass_mock`, `create_mock_query_results` and `create_mock_version_map` (for `imap_data_access` queries), `environment_variables` decorator.
 - **Builders:** SWE-specific builders such as `build_swe_configuration`, `build_moments`, `build_moment_fit_results`, `build_swe_moment_data`.
-- **Utilities:** `with_tempdir`, `run_periodically` (tests that only run on a schedule).
+- **Utilities:** `with_tempdir`.
 
 ### Base test cases
 
