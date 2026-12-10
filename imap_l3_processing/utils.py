@@ -88,6 +88,9 @@ def save_data(
         "v", ""
     )
     attribute_manager.add_global_attribute("Data_version", version)
+    map_instruments = ["hi", "lo", "ultra"]
+    if data.input_metadata.instrument in map_instruments:
+        attribute_manager.add_instrument_attrs("enamaps", "l3", "common")
     attribute_manager.add_instrument_attrs(
         data.input_metadata.instrument,
         data.input_metadata.data_level,
@@ -98,7 +101,6 @@ def save_data(
     attribute_manager.add_global_attribute("Logical_file_id", logical_file_id)
     attribute_manager.add_global_attribute("ground_software_version", VERSION)
 
-    map_instruments = ["hi", "lo", "ultra"]
     if data.input_metadata.instrument in map_instruments:
         if isinstance(
             data,
