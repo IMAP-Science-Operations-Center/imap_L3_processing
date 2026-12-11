@@ -45,6 +45,9 @@ from tests.spice_test_case import SpiceTestCase
 from tests.swapi._helpers import proton_params
 
 
+SWP_L1A_FLAGS_FILLVAL = 4294967295
+
+
 def _analytic_speed_km_per_s(voltage: float, mass_kg: float, charge_c: float) -> float:
     return float(
         np.sqrt(2 * SWAPI_K_FACTOR * charge_c * abs(voltage) / mass_kg) / METERS_PER_KILOMETER
@@ -181,34 +184,106 @@ class TestReadL2SwapiData(TestCase):
             os.remove(path)
 
         temp_cdf = CDF("temp_cdf", "")
-        temp_cdf["sci_start_time"] = np.array(["2010-01-01T00:00:46.000"])
-        temp_cdf["esa_energy"] = np.array([1, -1e31, 3, 4], dtype=float)
-        temp_cdf["swp_coin_rate"] = np.array([5, 6, 7, -1e31], dtype=float)
-        temp_cdf["swp_coin_rate_stat_uncert_plus"] = np.array(
-            [2, 2, -1e31, 2, 2, 2, 2, 2], dtype=float
+        temp_cdf["sci_start_time"] = np.array(
+            ["2010-01-01T00:00:46.000", "2010-01-01T00:00:58.000"]
+        )
+        temp_cdf["esa_energy"] = np.array([[1, -1e31], [3, 4]], dtype=float)
+        temp_cdf["swp_coin_rate"] = np.array([[5, 6], [7, -1e31]], dtype=float)
+        temp_cdf["swp_coin_rate_stat_uncert_plus"] = np.array([[2, 2], [-1e31, 2]], dtype=float)
+        temp_cdf.new(
+            "swp_l1a_flags",
+            data=np.zeros((2, 2), dtype=np.uint32),
+            type=spacepy.pycdf.const.CDF_UINT4,
         )
 
         temp_cdf["sci_start_time"].attrs["FILLVAL"] = "0"
         temp_cdf["esa_energy"].attrs["FILLVAL"] = -1e31
         temp_cdf["swp_coin_rate"].attrs["FILLVAL"] = -1e31
         temp_cdf["swp_coin_rate_stat_uncert_plus"].attrs["FILLVAL"] = -1e31
+        temp_cdf["swp_l1a_flags"].attrs["FILLVAL"] = SWP_L1A_FLAGS_FILLVAL
 
         temp_cdf.close()
 
         actual_swapi_l2_data = read_l2_swapi_data(CDF("temp_cdf.cdf"))
 
-        epoch_as_tt2000 = 315576112184000000
         np.testing.assert_array_equal(
-            np.array(epoch_as_tt2000), actual_swapi_l2_data.sci_start_time
+            np.array([315576112184000000, 315576124184000000]),
+            actual_swapi_l2_data.sci_start_time,
         )
-        np.testing.assert_array_equal(np.array([1, np.nan, 3, 4]), actual_swapi_l2_data.energy)
+        np.testing.assert_array_equal(np.array([[1, np.nan], [3, 4]]), actual_swapi_l2_data.energy)
         np.testing.assert_array_equal(
-            np.array([5, 6, 7, np.nan]), actual_swapi_l2_data.coincidence_count_rate
+            np.array([[5, 6], [7, np.nan]]), actual_swapi_l2_data.coincidence_count_rate
         )
         np.testing.assert_array_equal(
-            np.array([2, 2, np.nan, 2, 2, 2, 2, 2]),
+            np.array([[2, 2], [np.nan, 2]]),
             actual_swapi_l2_data.coincidence_count_rate_uncertainty,
         )
+
+    def test_reading_l2_data_into_model_nan_out_invalid_sweeps(
+        self,
+    ):
+        """read_l2_swapi_data replaces every coincidence count rate and uncertainty in a sweep with NaN when any ESA step of that sweep carries PCEM_RATE_MITIGATION_ST (bit 15), SCEM_RATE_MITIGATION_ST (bit 16) or MACRO_RUNNING (bit 17); other flags and FILLVAL flag entries leave the sweep intact, and energies are never masked."""
+        flags = np.array(
+            [
+                [0, 0, 0],
+                [0, 2**15, 0],
+                [2**16, 0, 0],
+                [0, 0, 2**17],
+                [2**14 | 2**4, 2**0, 2**9],
+                [SWP_L1A_FLAGS_FILLVAL, 0, 0],
+            ],
+            dtype=np.uint32,
+        )
+        energy = np.tile(np.array([100.0, 200.0, 300.0]), (6, 1))
+        count_rate = np.arange(18, dtype=float).reshape(6, 3) + 1
+        count_rate_uncertainty = count_rate / 10
+
+        temp_cdf = CDF("temp_cdf", "")
+        temp_cdf["sci_start_time"] = np.array(
+            [f"2010-01-01T00:00:{second:02d}.000" for second in range(0, 60, 10)]
+        )
+        temp_cdf["esa_energy"] = energy
+        temp_cdf["swp_coin_rate"] = count_rate
+        temp_cdf["swp_coin_rate_stat_uncert_plus"] = count_rate_uncertainty
+        temp_cdf.new("swp_l1a_flags", data=flags, type=spacepy.pycdf.const.CDF_UINT4)
+
+        temp_cdf["sci_start_time"].attrs["FILLVAL"] = "0"
+        temp_cdf["esa_energy"].attrs["FILLVAL"] = -1e31
+        temp_cdf["swp_coin_rate"].attrs["FILLVAL"] = -1e31
+        temp_cdf["swp_coin_rate_stat_uncert_plus"].attrs["FILLVAL"] = -1e31
+        temp_cdf["swp_l1a_flags"].attrs["FILLVAL"] = SWP_L1A_FLAGS_FILLVAL
+        temp_cdf.close()
+
+        actual_swapi_l2_data = read_l2_swapi_data(CDF("temp_cdf.cdf"))
+
+        nan_sweep = [np.nan, np.nan, np.nan]
+        np.testing.assert_array_equal(
+            np.array(
+                [
+                    [1, 2, 3],
+                    nan_sweep,
+                    nan_sweep,
+                    nan_sweep,
+                    [13, 14, 15],
+                    [16, 17, 18],
+                ]
+            ),
+            actual_swapi_l2_data.coincidence_count_rate,
+        )
+        np.testing.assert_array_equal(
+            np.array(
+                [
+                    [0.1, 0.2, 0.3],
+                    nan_sweep,
+                    nan_sweep,
+                    nan_sweep,
+                    [1.3, 1.4, 1.5],
+                    [1.6, 1.7, 1.8],
+                ]
+            ),
+            actual_swapi_l2_data.coincidence_count_rate_uncertainty,
+        )
+        np.testing.assert_array_equal(energy, actual_swapi_l2_data.energy)
 
 
 class TestCalculateSwSpeed(TestCase):

@@ -18,7 +18,10 @@ from spacepy import pycdf
 from spacepy.pycdf import CDF
 from uncertainties import UFloat, umath, unumpy
 
-from imap_l3_processing.cdf.cdf_utils import read_numeric_variable
+from imap_l3_processing.cdf.cdf_utils import (
+    read_numeric_variable,
+    read_variable_and_mask_fill_values,
+)
 from imap_l3_processing.constants import (
     ALPHA_PARTICLE_CHARGE_COULOMBS,
     ALPHA_PARTICLE_MASS_KG,
@@ -38,6 +41,7 @@ from imap_l3_processing.swapi.constants import (
 )
 from imap_l3_processing.swapi.l3a.models import SwapiL2Data
 from imap_l3_processing.swapi.l3a.science.solar_wind.params import SolarWindParams
+from imap_l3_processing.swapi.quality_flags import SWEEP_INVALIDATING_L1A_FLAGS, SwapiL1aFlags
 from imap_l3_processing.swapi.response.deadtime import deadtime_factor
 
 
@@ -89,11 +93,21 @@ def read_l2_swapi_data(cdf: CDF) -> SwapiL2Data:
     sci_start_times = pycdf.lib.v_datetime_to_tt2000(
         [datetime.fromisoformat(x) for x in cdf["sci_start_time"][...]]
     )
+    flags = read_variable_and_mask_fill_values(cdf["swp_l1a_flags"]).filled(SwapiL1aFlags.NONE)
+    invalid_sweeps = np.any(flags & SWEEP_INVALIDATING_L1A_FLAGS, axis=1)
+
+    coincidence_count_rate = read_numeric_variable(cdf["swp_coin_rate"])
+    coincidence_count_rate_uncertainty = read_numeric_variable(
+        cdf["swp_coin_rate_stat_uncert_plus"]
+    )
+    coincidence_count_rate[invalid_sweeps] = np.nan
+    coincidence_count_rate_uncertainty[invalid_sweeps] = np.nan
+
     return SwapiL2Data(
         sci_start_times,
         read_numeric_variable(cdf["esa_energy"]),
-        read_numeric_variable(cdf["swp_coin_rate"]),
-        read_numeric_variable(cdf["swp_coin_rate_stat_uncert_plus"]),
+        coincidence_count_rate,
+        coincidence_count_rate_uncertainty,
     )
 
 
