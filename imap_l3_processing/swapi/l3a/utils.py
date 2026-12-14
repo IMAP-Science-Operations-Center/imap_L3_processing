@@ -108,6 +108,7 @@ def read_l2_swapi_data(cdf: CDF) -> SwapiL2Data:
         read_numeric_variable(cdf["esa_energy"]),
         coincidence_count_rate,
         coincidence_count_rate_uncertainty,
+        flags,
     )
 
 
@@ -224,6 +225,7 @@ def chunk_l2_data(data: SwapiL2Data, chunk_size: int) -> Iterable[SwapiL2Data]:
             data.energy[i : i + chunk_size],
             data.coincidence_count_rate[i : i + chunk_size],
             data.coincidence_count_rate_uncertainty[i : i + chunk_size],
+            data.quality_flags[i : i + chunk_size],
         )
 
 

@@ -10,6 +10,7 @@ from imap_l3_processing.models import DataProduct, DataProductVariable
 from imap_l3_processing.swapi.l3a.models import (
     EPOCH_CDF_VAR_NAME,
     EPOCH_DELTA_CDF_VAR_NAME,
+    SWAPI_QUALITY_FLAGS_CDF_VAR_NAME,
 )
 
 SOLAR_WIND_ENERGY_CDF_VAR_NAME = "combined_energy"
@@ -40,6 +41,7 @@ class SwapiL3BCombinedVDF(DataProduct):
     combined_energy_delta_minus: np.ndarray[float]
     combined_energy_delta_plus: np.ndarray[float]
     combined_differential_flux: np.ndarray[float]
+    quality_flags: np.ndarray[int]
 
     def to_data_product_variables(self) -> list[DataProductVariable]:
         energy_count = self.combined_energy.shape[-1]
@@ -72,4 +74,5 @@ class SwapiL3BCombinedVDF(DataProduct):
                 COMBINED_SOLAR_WIND_DIFFERENTIAL_FLUX_DELTA_CDF_VAR_NAME,
                 std_devs(self.combined_differential_flux),
             ),
+            DataProductVariable(SWAPI_QUALITY_FLAGS_CDF_VAR_NAME, self.quality_flags),
         ]

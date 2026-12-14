@@ -722,7 +722,7 @@ swp_flags:
   NAME: swp_flags
   DATA_TYPE: CDF_UINT2
   FIELDNAM: Quality Flags for SWAPI L3a
-  CATDESC: "Quality flags for SWAPI L3a (caution required if nonzero)"
+  CATDESC: "Quality flags for SWAPI L3a"
   DEPEND_0: epoch
   VAR_TYPE: data
   DISPLAY_TYPE: time_series
@@ -739,6 +739,7 @@ swp_flags:
     Bit 2: Bad fit: fitting resulted in invalid values or large residuals.
     Bit 3: Fit error: fit failed to complete.
     Bit 4: preliminary MAG L1D was used for acquiring the magnetic field direction instead of the nominal MAG L2 product.
+    Bit 5: instrument state off nominal: at least one sweep in the averaging interval had CEM rate mitigation (voltage dipping) active or a housekeeping status flag set.
     Bit 15: indicates predictive ephemeris was used instead of reconstructed ephemeris.
     All other bits are reserved.
 velocity_rtn_label:
