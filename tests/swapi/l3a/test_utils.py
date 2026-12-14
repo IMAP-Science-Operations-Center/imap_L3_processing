@@ -44,7 +44,6 @@ from imap_l3_processing.swapi.l3a.utils import (
 from tests.spice_test_case import SpiceTestCase
 from tests.swapi._helpers import proton_params
 
-
 SWP_L1A_FLAGS_FILLVAL = 4294967295
 
 
