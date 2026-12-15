@@ -722,7 +722,7 @@ swp_flags:
   NAME: swp_flags
   DATA_TYPE: CDF_UINT2
   FIELDNAM: Quality Flags for SWAPI L3a
-  CATDESC: "Quality flags for SWAPI L3a"
+  CATDESC: "Quality flags for SWAPI L3a (caution required if nonzero)"
   DEPEND_0: epoch
   VAR_TYPE: data
   DISPLAY_TYPE: time_series

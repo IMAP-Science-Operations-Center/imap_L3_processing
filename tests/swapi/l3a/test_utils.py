@@ -84,8 +84,22 @@ class TestChunkL2Data(TestCase):
             ]
         )
 
+        quality_flags = np.array(
+            [
+                [0, 1, 2, 3, 4],
+                [5, 6, 7, 8, 9],
+                [10, 11, 12, 13, 14],
+                [15, 16, 17, 18, 19],
+            ],
+            dtype=np.uint32,
+        )
+
         data = SwapiL2Data(
-            epoch, energy, coincidence_count_rate, coincidence_count_rate_uncertainty
+            epoch,
+            energy,
+            coincidence_count_rate,
+            coincidence_count_rate_uncertainty,
+            quality_flags,
         )
         chunks = list(chunk_l2_data(data, 2))
 
@@ -111,6 +125,9 @@ class TestChunkL2Data(TestCase):
             expected_count_rate_uncertainty_chunk_1,
             first_chunk.coincidence_count_rate_uncertainty,
         )
+        np.testing.assert_array_equal(
+            np.array([[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]), first_chunk.quality_flags
+        )
 
         expected_count_rate_chunk_2 = np.array([[14, 15, 16, 17, 18], [19, 20, 21, 22, 23]])
         expected_count_rate_uncertainty_chunk_2 = np.array(
@@ -126,6 +143,9 @@ class TestChunkL2Data(TestCase):
             expected_count_rate_uncertainty_chunk_2,
             second_chunk.coincidence_count_rate_uncertainty,
         )
+        np.testing.assert_array_equal(
+            np.array([[10, 11, 12, 13, 14], [15, 16, 17, 18, 19]]), second_chunk.quality_flags
+        )
 
     def test_chunk_l2_data_partial_trailing_chunk_is_dropped(self):
         """When the sweep count is not a multiple of the chunk size, the trailing partial chunk is dropped rather than yielded short."""
@@ -135,6 +155,7 @@ class TestChunkL2Data(TestCase):
             energy=rates.copy(),
             coincidence_count_rate=rates.copy(),
             coincidence_count_rate_uncertainty=rates.copy(),
+            quality_flags=np.zeros((7, 4), dtype=np.uint32),
         )
         chunks = list(chunk_l2_data(data, 5))
         self.assertEqual(len(chunks), 1)
@@ -221,7 +242,7 @@ class TestReadL2SwapiData(TestCase):
     def test_reading_l2_data_into_model_nan_out_invalid_sweeps(
         self,
     ):
-        """read_l2_swapi_data replaces every coincidence count rate and uncertainty in a sweep with NaN when any ESA step of that sweep carries PCEM_RATE_MITIGATION_ST (bit 15), SCEM_RATE_MITIGATION_ST (bit 16) or MACRO_RUNNING (bit 17); other flags and FILLVAL flag entries leave the sweep intact, and energies are never masked."""
+        """read_l2_swapi_data replaces every coincidence count rate and uncertainty in a sweep with NaN when any ESA step of that sweep carries MACRO_RUNNING (bit 17); other flags and FILLVAL flag entries leave the sweep intact, and energies are never masked."""
         flags = np.array(
             [
                 [0, 0, 0],
@@ -260,8 +281,8 @@ class TestReadL2SwapiData(TestCase):
             np.array(
                 [
                     [1, 2, 3],
-                    nan_sweep,
-                    nan_sweep,
+                    [4,5,6],
+                    [7,8,9],
                     nan_sweep,
                     [13, 14, 15],
                     [16, 17, 18],
@@ -273,8 +294,8 @@ class TestReadL2SwapiData(TestCase):
             np.array(
                 [
                     [0.1, 0.2, 0.3],
-                    nan_sweep,
-                    nan_sweep,
+                    [0.4,0.5,0.6],
+                    [0.7,0.8,0.9],
                     nan_sweep,
                     [1.3, 1.4, 1.5],
                     [1.6, 1.7, 1.8],
@@ -593,6 +614,7 @@ class TestPuiChunkEpoch(TestCase):
             energy=empty_sweeps,
             coincidence_count_rate=empty_sweeps,
             coincidence_count_rate_uncertainty=empty_sweeps,
+            quality_flags=np.zeros((50, SWAPI_SWEEP_BIN_COUNT), dtype=np.uint32),
         )
 
         self.assertEqual(
@@ -614,6 +636,7 @@ class TestPuiChunkEpoch(TestCase):
             energy=empty_sweeps,
             coincidence_count_rate=empty_sweeps,
             coincidence_count_rate_uncertainty=empty_sweeps,
+            quality_flags=np.zeros((50, SWAPI_SWEEP_BIN_COUNT), dtype=np.uint32),
         )
         midpoint_of_starts = int((sweep_starts[0] + sweep_starts[-1]) // 2)
 

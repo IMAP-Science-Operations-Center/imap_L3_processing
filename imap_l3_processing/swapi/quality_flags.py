@@ -9,7 +9,7 @@ class SwapiL3Flags(FlagNameMixin):
     INST_STATE_OFF_NOMINAL = 2**5
     PREDICTIVE_EPHEMERIS = 2**15
 
-
+# TODO import these from imap_processing.
 class SwapiL1aFlags(FlagNameMixin):
     NONE = CommonFlags.NONE
     PCEM_RATE_MITIGATION_ST = 2**15

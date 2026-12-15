@@ -210,6 +210,7 @@ def _synthesize_chunk(*, response, rotations, proton_velocity_rtn, alpha_velocit
         energy=np.tile(_FULL_ENERGY, (_N_SWEEPS, 1)),
         coincidence_count_rate=full_rates,
         coincidence_count_rate_uncertainty=np.full_like(full_rates, 0.1),
+        quality_flags=np.zeros((_N_SWEEPS, _N_BINS), dtype=np.uint32),
     )
     return chunk
 
@@ -237,6 +238,7 @@ def _with_count_rate(chunk, count_rate):
         energy=chunk.energy,
         coincidence_count_rate=count_rate,
         coincidence_count_rate_uncertainty=chunk.coincidence_count_rate_uncertainty,
+        quality_flags=chunk.quality_flags,
     )
 
 
@@ -254,6 +256,7 @@ def _with_zero_energy_at(chunk, sweep, bin_):
         energy=bad,
         coincidence_count_rate=chunk.coincidence_count_rate,
         coincidence_count_rate_uncertainty=chunk.coincidence_count_rate_uncertainty,
+        quality_flags=chunk.quality_flags,
     )
 
 
@@ -290,6 +293,7 @@ def _zero_chunk():
         energy=np.zeros((1, _N_BINS)),
         coincidence_count_rate=np.zeros((1, _N_BINS)),
         coincidence_count_rate_uncertainty=np.zeros((1, _N_BINS)),
+        quality_flags=np.zeros((1, _N_BINS), dtype=np.uint32),
     )
 
 
@@ -299,6 +303,7 @@ def _chunk_at_time(t):
         energy=np.zeros((1, _N_BINS)),
         coincidence_count_rate=np.zeros((1, _N_BINS)),
         coincidence_count_rate_uncertainty=np.zeros((1, _N_BINS)),
+        quality_flags=np.zeros((1, _N_BINS), dtype=np.uint32),
     )
 
 
@@ -313,6 +318,7 @@ def _out_of_coverage_chunk():
         energy=np.zeros((1, _N_BINS)),
         coincidence_count_rate=np.zeros((1, _N_BINS)),
         coincidence_count_rate_uncertainty=np.zeros((1, _N_BINS)),
+        quality_flags=np.zeros((1, _N_BINS), dtype=np.uint32),
     )
 
 
@@ -812,6 +818,7 @@ def _make_chunk_with_start_time(start_time):
         energy=np.zeros((1, _N_BINS)),
         coincidence_count_rate=np.zeros((1, _N_BINS)),
         coincidence_count_rate_uncertainty=np.zeros((1, _N_BINS)),
+        quality_flags=np.zeros((1, _N_BINS), dtype=np.uint32),
     )
 
 
@@ -1037,7 +1044,9 @@ class TestAlphaChunkFitterQualityFlags(SpiceTestCase):
         ]
         for mag_is_preliminary, expected_flag in cases:
             with self.subTest(mag_is_preliminary=mag_is_preliminary):
-                mock_chunk_l2_data.return_value = [Mock()]
+                mock_chunk_l2_data.return_value = [
+                    Mock(quality_flags=np.zeros((1, 2), dtype=np.uint32))
+                ]
                 mock_runner_class.return_value.run.return_value = {
                     "quality_flags": np.array([runner_flag])
                 }
@@ -1162,6 +1171,7 @@ def _pui_chunk(start_time, count_rates=None):
         energy=energy,
         coincidence_count_rate=count_rates,
         coincidence_count_rate_uncertainty=np.full((n_sweeps, _N_BINS), 0.1),
+        quality_flags=np.zeros((n_sweeps, _N_BINS), dtype=np.uint32),
     )
 
 
