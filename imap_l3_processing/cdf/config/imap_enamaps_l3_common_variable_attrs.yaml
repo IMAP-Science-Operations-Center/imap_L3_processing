@@ -97,7 +97,7 @@ latitude:
   VAR_TYPE: support_data
   RECORD_VARYING: NRV
   FIELDNAM: HAE Latitude
-  FORMAT: I2
+  FORMAT: F3.0
   LABLAXIS: Latitude
   UNITS: degrees
   VALIDMIN: -90.0
@@ -124,7 +124,7 @@ latitude_delta:
   VAR_TYPE: support_data
   RECORD_VARYING: NRV
   FIELDNAM: Latitude Delta
-  FORMAT: I3
+  FORMAT: F2.0
   LABLAXIS: Latitude delta
   UNITS: degrees
   VALIDMIN: 0.0
@@ -138,7 +138,7 @@ longitude:
   VAR_TYPE: support_data
   RECORD_VARYING: NRV
   FIELDNAM: HAE Longitude
-  FORMAT: I3
+  FORMAT: F3.0
   LABLAXIS: Longitude
   UNITS: degrees
   VALIDMIN: 0.0
@@ -165,7 +165,7 @@ longitude_delta:
   VAR_TYPE: support_data
   RECORD_VARYING: NRV
   FIELDNAM: Longitude Delta
-  FORMAT: I3
+  FORMAT: F3.0
   LABLAXIS: Longitude delta
   UNITS: degrees
   VALIDMIN: 0
@@ -254,7 +254,7 @@ exposure_factor:
   DISPLAY_TYPE: no_plot
   FIELDNAM: Exposure Times
   VARIABLE_PURPOSE: ' '
-  FORMAT: F5.2
+  FORMAT: F10.0
   LABLAXIS: Exposure
   UNITS: s
   VALIDMIN: 0.0
@@ -314,10 +314,11 @@ solid_angle:
   NAME: solid_angle
   DATA_TYPE: CDF_REAL4
   CATDESC: Solid angle of subtended by each pixel
+  DEPEND_0: epoch
   DEPEND_1: longitude
   DEPEND_2: latitude
   VAR_TYPE: support_data
-  RECORD_VARYING: NRV
+  RECORD_VARYING: RV
   DISPLAY_TYPE: no_plot
   FIELDNAM: Solid Angle
   VARIABLE_PURPOSE: ' '
@@ -392,7 +393,7 @@ ena_spectral_scalar:
   DISPLAY_TYPE: map_image
   VARIABLE_PURPOSE: ' '
   FIELDNAM: Spectral scalar
-  FORMAT: F12.6
+  FORMAT: G9.3
   LABLAXIS: Spectral scalar
   UNITS: cm -2 s -1 sr -1 keV -1
   VALIDMIN: 0.0
@@ -417,7 +418,7 @@ ena_spectral_scalar_stat_uncert:
   DISPLAY_TYPE: map_image
   VARIABLE_PURPOSE: ' '
   FIELDNAM: Spectral scalar stat unc
-  FORMAT: F12.6
+  FORMAT: G9.3
   LABLAXIS: Statistical unc.
   UNITS: cm -2 s -1 sr -1 keV -1
   VALIDMIN: 0.0
@@ -441,7 +442,7 @@ ena_spectral_index_chisq:
   DISPLAY_TYPE: map_image
   VARIABLE_PURPOSE: ' '
   FIELDNAM: Spectral Index Chi-Squared
-  FORMAT: F12.6
+  FORMAT: F12.4
   LABLAXIS: spectral index chi-sq
   UNITS: ' '
   VALIDMIN: 0.0
@@ -496,6 +497,9 @@ quality_flags:
   VALIDMIN: 0
   VALIDMAX: 65534
   FILLVAL: 65535
+  LABL_PTR_1: energy_label
+  LABL_PTR_2: longitude_label
+  LABL_PTR_3: latitude_label
   LABLAXIS: Quality flags
   VAR_NOTES: >-
     Each bit corresponds to a specific potential concern. See release notes for details.

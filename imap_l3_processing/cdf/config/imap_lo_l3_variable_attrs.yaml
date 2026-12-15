@@ -58,7 +58,7 @@ bg_intensity:
   DISPLAY_TYPE: map_image
   VARIABLE_PURPOSE: PRIMARY_VAR,SUMMARY
   FIELDNAM: Background Intensity
-  FORMAT: F6.3
+  FORMAT: F9.0
   LABLAXIS: Intensity
   UNITS: cm -2 s -1 sr -1 keV -1
   VALIDMIN: 0.0
@@ -150,8 +150,8 @@ bg_rate_stat_uncert:
   VAR_TYPE: support_data
   DISPLAY_TYPE: map_image
   RECORD_VARYING: RV
-  FIELDNAM: Energy Unc
-  FORMAT: F6.3
+  FIELDNAM: Background Rate Stat Uncertainty
+  FORMAT: F12.1
   LABLAXIS: Unc
   UNITS: count s-1
   VALIDMIN: 0.0
@@ -164,7 +164,7 @@ bg_rate_stat_uncert:
 bg_rate_sys_err:
   NAME: bg_rate_sys_err
   DATA_TYPE: CDF_REAL4
-  CATDESC: Background ENA intensity systematic error?
+  CATDESC: Background count rate systematic error
   DEPEND_0: epoch
   DEPEND_1: energy
   DEPEND_2: longitude
@@ -174,9 +174,9 @@ bg_rate_sys_err:
   DISPLAY_TYPE: map_image
   VARIABLE_PURPOSE: PRIMARY_VAR,SUMMARY
   FIELDNAM: Counts
-  FORMAT: F6.3
+  FORMAT: F12.1
   LABLAXIS: Non-statistical Error
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: count s-1
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31

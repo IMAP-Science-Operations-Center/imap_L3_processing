@@ -1,5 +1,7 @@
 energy:
   CATDESC: Geometric mean of energy channel bounds
+  FORMAT: F6.1
+  VALIDMAX: 1000.0
 energy_delta_minus:
   CATDESC: Delta between the geometric mean and lower bound of the energy passband
 energy_delta_plus:
