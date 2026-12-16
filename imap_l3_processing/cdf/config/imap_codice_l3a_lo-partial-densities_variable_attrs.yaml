@@ -55,8 +55,7 @@ epoch_delta:
   RECORD_VARYING: RV
   VAR_TYPE: support_data
 hplus_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: hplus_partial_density
   CATDESC: Partial density of H+
   FIELDNAM: Partial density of H+
@@ -67,8 +66,7 @@ hplus_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 heplusplus_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: heplusplus_partial_density
   CATDESC: Partial density of He++
   FIELDNAM: Partial density of He++
@@ -79,8 +77,7 @@ heplusplus_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 cplus4_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: cplus4_partial_density
   CATDESC: Partial density of C+4
   FIELDNAM: Partial density of C+4
@@ -91,8 +88,7 @@ cplus4_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 cplus5_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: cplus5_partial_density
   CATDESC: Partial density of C+5
   FIELDNAM: Partial density of C+5
@@ -103,8 +99,7 @@ cplus5_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 cplus6_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: cplus6_partial_density
   CATDESC: Partial density of C+6
   FIELDNAM: Partial density of C+6
@@ -115,8 +110,7 @@ cplus6_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 oplus5_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: oplus5_partial_density
   CATDESC: Partial density of O+5
   FIELDNAM: Partial density of O+5
@@ -127,8 +121,7 @@ oplus5_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 oplus6_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: oplus6_partial_density
   CATDESC: Partial density of O+6
   FIELDNAM: Partial density of O+6
@@ -139,8 +132,7 @@ oplus6_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 oplus7_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: oplus7_partial_density
   CATDESC: Partial density of O+7
   FIELDNAM: Partial density of O+7
@@ -151,8 +143,7 @@ oplus7_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 oplus8_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: oplus8_partial_density
   CATDESC: Partial density of O+8
   FIELDNAM: Partial density of O+8
@@ -163,8 +154,7 @@ oplus8_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 ne_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: ne_partial_density
   CATDESC: Partial density of Ne
   FIELDNAM: Partial density of Ne
@@ -175,8 +165,7 @@ ne_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 mg_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: mg_partial_density
   CATDESC: Partial density of Mg
   FIELDNAM: Partial density of Mg
@@ -187,8 +176,7 @@ mg_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 si_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: si_partial_density
   CATDESC: Partial density of Si
   FIELDNAM: Partial density of Si
@@ -199,8 +187,7 @@ si_partial_density:
   SCALETYP: log
   UNITS: '#/cm^3'
 fe_loq_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: fe_loq_partial_density
   CATDESC: Partial density of Fe (low Q)
   FIELDNAM: Partial density of Fe (low Q)
@@ -212,8 +199,7 @@ fe_loq_partial_density:
   UNITS: '#/cm^3'
 
 fe_hiq_partial_density:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: fe_hiq_partial_density
   CATDESC: Partial density of Fe (high Q)
   FIELDNAM: Partial density of Fe (high Q)

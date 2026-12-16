@@ -54,8 +54,7 @@ epoch_delta:
   RECORD_VARYING: RV
   VAR_TYPE: support_data
 c_to_o_ratio:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: c_to_o_ratio
   CATDESC: Elemental Abundance Ratio C to O
   FIELDNAM: Ratio C to O
@@ -67,8 +66,7 @@ c_to_o_ratio:
   UNITS: ' '
 
 mg_to_o_ratio:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: mg_to_o_ratio
   CATDESC: Elemental Abundance Ratio Mg to O
   FIELDNAM: Ratio Mg to O
@@ -80,8 +78,7 @@ mg_to_o_ratio:
   UNITS: ' '
 
 fe_to_o_ratio:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: fe_to_o_ratio
   CATDESC: Elemental Abundance Ratio Fe to O
   FIELDNAM: Ratio Fe to O
@@ -93,8 +90,7 @@ fe_to_o_ratio:
   UNITS: ' '
 
 c6_to_c5_ratio:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: c6_to_c5_ratio
   CATDESC: Charge State Ratio C6 to C5
   FIELDNAM: Ratio C6 to C5
@@ -106,8 +102,7 @@ c6_to_c5_ratio:
   UNITS: ' '
 
 c6_to_c4_ratio:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: c6_to_c4_ratio
   CATDESC: Charge State Ratio C6 to C4
   FIELDNAM: Ratio C6 to C4
@@ -119,8 +114,7 @@ c6_to_c4_ratio:
   UNITS: ' '
 
 o7_to_o6_ratio:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: o7_to_o6_ratio
   CATDESC: Charge State Ratio O7 to O6
   FIELDNAM: Ratio 07 to O6
@@ -132,8 +126,7 @@ o7_to_o6_ratio:
   UNITS: ' '
 
 felo_to_fehi_ratio:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: felo_to_fehi_ratio
   CATDESC: Charge State Ratio Fe Low (+6 - +12) to Fe High (+13 - +17)
   FIELDNAM: Ratio FeLo to FeHi

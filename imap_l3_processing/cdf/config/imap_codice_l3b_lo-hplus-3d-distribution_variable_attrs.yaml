@@ -62,8 +62,7 @@ epoch_delta:
   VAR_TYPE: support_data
 
 elevation:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: elevation
   CATDESC: Elevation angle bins
   FIELDNAM: Elevation angle
@@ -76,8 +75,7 @@ elevation:
   DELTA_MINUS_VAR: elevation_delta
 
 elevation_delta:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: elevation_delta
   CATDESC: Elevation angle bin deltas
   FIELDNAM: Elevation angle delta
@@ -86,8 +84,7 @@ elevation_delta:
   SCALETYP: linear
 
 spin_angle:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   RECORD_VARYING: RV
   DEPEND_0: epoch
   LABL_PTR_1: spin_angle_label
@@ -104,8 +101,7 @@ spin_angle:
   VAR_NOTES: Center of each spin sector, measured from +X axis in DPS frame, increasing in direction of spacecraft rotation. Corrected for errors in the spacecraft spin pulse timing.
 
 spin_angle_delta:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: spin_angle_delta
   CATDESC: Spin angle bin deltas
   FIELDNAM: Spin angle delta
@@ -114,8 +110,7 @@ spin_angle_delta:
   SCALETYP: linear
 
 energy:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy
   CATDESC: Energy bins
   FIELDNAM: Energy
@@ -126,8 +121,7 @@ energy:
   DELTA_MINUS_VAR: energy_delta_minus
 
 energy_delta_plus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_delta_plus
   CATDESC: Energy bins delta plus
   FIELDNAM: Energy delta plus
@@ -136,8 +130,7 @@ energy_delta_plus:
   SCALETYP: log
 
 energy_delta_minus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_delta_minus
   CATDESC: Energy bins delta minus
   FIELDNAM: Energy delta minus

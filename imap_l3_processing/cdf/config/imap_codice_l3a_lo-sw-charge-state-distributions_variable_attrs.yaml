@@ -49,8 +49,7 @@ epoch_delta:
   RECORD_VARYING: RV
   VAR_TYPE: support_data
 oxygen_charge_state_distribution:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: oxygen_charge_state_distribution
   CATDESC: Oxygen charge state relative abundances
   FIELDNAM: O charge state abundances
@@ -63,8 +62,7 @@ oxygen_charge_state_distribution:
   UNITS: ' '
 
 carbon_charge_state_distribution:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: carbon_charge_state_distribution
   CATDESC: Carbon charge state relative abundances
   FIELDNAM: C charge state abundances
