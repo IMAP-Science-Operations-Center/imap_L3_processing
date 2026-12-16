@@ -27,9 +27,9 @@ imap_swapi_l3a_proton-sw:
     - >-
       Major version 3, Oct. 22, 2026 - Add velocities in GSE coordinates.
     - >-
-      Major version 4, Dec. 16, 2026 - Fill all parameters for any fit window containing a sweep
-      flagged MACRO_RUNNING. Set the new INST_STATE_OFF_NOMINAL quality flag (bit 5 of swp_flags)
-      when any sweep in the fit window carries a PCEM/SCEM rate-mitigation or housekeeping status flag.
+      Major version 4, Dec. 16, 2026 - Fill l2 counts for the entire sweep when MACRO_RUNNING is flagged.
+      Set the new INST_STATE_OFF_NOMINAL quality flag (bit 5 of swp_flags) when any sweep in the fit
+      window carries a PCEM/SCEM rate-mitigation or housekeeping status flag.
 
 imap_swapi_l3a_alpha-sw:
   <<: *instrument_base
@@ -49,9 +49,9 @@ imap_swapi_l3a_alpha-sw:
     - >-
       Major version 3, Oct. 22, 2026 - Add velocities in GSE coordinates.
     - >-
-      Major version 4, Dec. 16, 2026 - Fill all parameters for any fit window containing a sweep
-      flagged MACRO_RUNNING. Set the new INST_STATE_OFF_NOMINAL quality flag (bit 5 of swp_flags)
-      when any sweep in the fit window carries a PCEM/SCEM rate-mitigation or housekeeping status flag.
+      Major version 4, Dec. 16, 2026 - Fill l2 counts for the entire sweep when MACRO_RUNNING is flagged.
+      Set the new INST_STATE_OFF_NOMINAL quality flag (bit 5 of swp_flags) when any sweep in the fit
+      window carries a PCEM/SCEM rate-mitigation or housekeeping status flag.
 
 imap_swapi_l3a_pui-he:
   <<: *instrument_base
