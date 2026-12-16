@@ -12,7 +12,7 @@ ena_intensity_sys_err_minus:
   FIELDNAM: Intensity Non-stat Error Lower
   FORMAT: F12.1
   LABLAXIS: Non-statistical Error Lower
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -34,7 +34,7 @@ ena_intensity_sys_err_plus:
   FIELDNAM: Intensity Non-stat Error Upper
   FORMAT: F12.1
   LABLAXIS: Non-statistical Error Upper
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -60,7 +60,7 @@ bg_intensity:
   FIELDNAM: Background Intensity
   FORMAT: F9.0
   LABLAXIS: Intensity
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -84,7 +84,7 @@ bg_intensity_stat_uncert:
   FIELDNAM: Background Intensity Unc
   FORMAT: F6.3
   LABLAXIS: Unc
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -106,7 +106,7 @@ bg_intensity_sys_err:
   FIELDNAM: Background Intensity non-stat err
   FORMAT: F6.3
   LABLAXIS: Non-statistical Error
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -129,7 +129,7 @@ bg_rate:
   FIELDNAM: Background Rate
   FORMAT: F12.1
   LABLAXIS: Rate
-  UNITS: count s-1
+  UNITS: '#/s'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -153,7 +153,7 @@ bg_rate_stat_uncert:
   FIELDNAM: Background Rate Stat Uncertainty
   FORMAT: F12.1
   LABLAXIS: Unc
-  UNITS: count s-1
+  UNITS: '#/s'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -176,7 +176,7 @@ bg_rate_sys_err:
   FIELDNAM: Counts
   FORMAT: F12.1
   LABLAXIS: Non-statistical Error
-  UNITS: count s-1
+  UNITS: '#/s'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -199,7 +199,7 @@ ena_count_rate:
   FIELDNAM: ENA Count Rate
   FORMAT: F12.1
   LABLAXIS: Rate
-  UNITS: count s-1
+  UNITS: '#/s'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -224,7 +224,7 @@ ena_count_rate_stat_uncert:
   FIELDNAM: ENA Count Rate Stat Unc
   FORMAT: F12.1
   LABLAXIS: Statistical Unc
-  UNITS: count s-1
+  UNITS: '#/s'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -247,7 +247,7 @@ isn_rate_bg_subtracted:
   FIELDNAM: ISN Rate bg sub
   FORMAT: F12.1
   LABLAXIS: ISN Rate
-  UNITS: count s-1
+  UNITS: '#/s'
   VALIDMIN: -1.00E+9
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -273,7 +273,7 @@ isn_rate_bg_subtracted_stat_uncert:
   FIELDNAM: ISN rate bg sub stat unc
   FORMAT: F12.1
   LABLAXIS: Statistical Unc.
-  UNITS: count s-1
+  UNITS: '#/s'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -296,7 +296,7 @@ isn_rate_bg_subtracted_sys_err:
   FIELDNAM: ISN rate bg sub sys err
   FORMAT: F12.1
   LABLAXIS: Non-statistical Error
-  UNITS: count s-1
+  UNITS: '#/s'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31

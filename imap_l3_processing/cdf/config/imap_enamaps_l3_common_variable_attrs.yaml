@@ -186,7 +186,7 @@ ena_intensity:
   FIELDNAM: Intensity
   FORMAT: F12.1
   LABLAXIS: Intensity
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -210,7 +210,7 @@ ena_intensity_stat_uncert:
   FIELDNAM: Intensity Stat Unc
   FORMAT: F12.1
   LABLAXIS: Statistical unc.
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -232,7 +232,7 @@ ena_intensity_sys_err:
   FIELDNAM: Intensity Non-stat Error
   FORMAT: F12.1
   LABLAXIS: Non-statistical Error
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.00E+9
   FILLVAL: -1.00E+31
@@ -395,7 +395,7 @@ ena_spectral_scalar:
   FIELDNAM: Spectral scalar
   FORMAT: G9.3
   LABLAXIS: Spectral scalar
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.0E+20
   FILLVAL: -1.00E+31
@@ -420,7 +420,7 @@ ena_spectral_scalar_stat_uncert:
   FIELDNAM: Spectral scalar stat unc
   FORMAT: G9.3
   LABLAXIS: Statistical unc.
-  UNITS: cm -2 s -1 sr -1 keV -1
+  UNITS: '#/(cm^2-s-sr-keV)'
   VALIDMIN: 0.0
   VALIDMAX: 1.0E+20
   FILLVAL: -1.00E+31
