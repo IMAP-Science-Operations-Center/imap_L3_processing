@@ -57,8 +57,7 @@ epoch_delta:
   VAR_TYPE: support_data
 
 energy_h:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_h
   CATDESC: H energy bins
   FIELDNAM: H energy
@@ -68,8 +67,7 @@ energy_h:
   DELTA_MINUS_VAR: energy_h_minus
 
 energy_h_plus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_h_plus
   CATDESC: H energy bin delta plus
   FIELDNAM: H energy delta plus
@@ -77,8 +75,7 @@ energy_h_plus:
   UNITS: MeV/nuc
 
 energy_h_minus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_h_minus
   CATDESC: H energy bin delta minus
   FIELDNAM: H energy delta minus
@@ -86,8 +83,7 @@ energy_h_minus:
   UNITS: MeV/nuc
 
 energy_cno:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_cno
   CATDESC: CNO energy bins
   FIELDNAM: CNO energy
@@ -97,8 +93,7 @@ energy_cno:
   DELTA_MINUS_VAR: energy_cno_minus
 
 energy_cno_plus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_cno_plus
   CATDESC: CNO energy bin delta plus
   FIELDNAM: CNO energy delta plus
@@ -106,8 +101,7 @@ energy_cno_plus:
   UNITS: MeV/nuc
 
 energy_cno_minus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_cno_minus
   CATDESC: CNO energy bin delta minus
   FIELDNAM: CNO energy delta minus
@@ -115,8 +109,7 @@ energy_cno_minus:
   UNITS: MeV/nuc
 
 energy_fe:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_fe
   CATDESC: Fe energy bins
   FIELDNAM: Fe energy
@@ -126,8 +119,7 @@ energy_fe:
   DELTA_MINUS_VAR: energy_fe_minus
 
 energy_fe_plus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_fe_plus
   CATDESC: Fe energy bin delta plus
   FIELDNAM: Fe energy delta plus
@@ -135,8 +127,7 @@ energy_fe_plus:
   UNITS: MeV/nuc
 
 energy_fe_minus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_fe_minus
   CATDESC: Fe energy bin delta minus
   FIELDNAM: Fe energy delta minus
@@ -144,8 +135,7 @@ energy_fe_minus:
   UNITS: MeV/nuc
 
 energy_he3he4:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_he3he4
   CATDESC: He3He4 energy bins
   FIELDNAM: He3He4 energy
@@ -155,8 +145,7 @@ energy_he3he4:
   DELTA_MINUS_VAR: energy_he3he4_minus
 
 energy_he3he4_plus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_he3he4_plus
   CATDESC: He3He4 energy bin delta plus
   FIELDNAM: He3He4 energy delta plus
@@ -164,8 +153,7 @@ energy_he3he4_plus:
   UNITS: MeV/nuc
 
 energy_he3he4_minus:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: energy_he3he4_minus
   CATDESC: He3He4 energy bin delta minus
   FIELDNAM: He3He4 energy delta minus
@@ -173,8 +161,7 @@ energy_he3he4_minus:
   UNITS: MeV/nuc
 
 pitch_angle:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: pitch_angle
   CATDESC: Pitch angle bins
   FIELDNAM: Pitch Angle
@@ -185,8 +172,7 @@ pitch_angle:
   VAR_NOTES: Calculated from spin angles corrected for errors in the spacecraft spin pulse timing.
 
 pitch_angle_delta:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: pitch_angle_delta
   CATDESC: Pitch angle bin delta
   FIELDNAM: Pitch angle delta
@@ -194,8 +180,7 @@ pitch_angle_delta:
   UNITS: degrees
 
 gyrophase:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: gyrophase
   CATDESC: Gyrophase bins
   FIELDNAM: Gyrophase
@@ -206,8 +191,7 @@ gyrophase:
   VAR_NOTES: Calculated from spin angles corrected for errors in the spacecraft spin pulse timing.
 
 gyrophase_delta:
-  <<: *support_data
-  <<: *float_data
+  <<: [*float_data, *support_data]
   NAME: gyrophase_delta
   CATDESC: Gyrophase bin delta
   FIELDNAM: Gyrophase delta
@@ -215,8 +199,7 @@ gyrophase_delta:
   UNITS: degrees
 
 h_intensity_by_pitch_angle:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: h_intensity_by_pitch_angle
   DEPEND_1: energy_h
   DEPEND_2: pitch_angle
@@ -231,8 +214,7 @@ h_intensity_by_pitch_angle:
   SCALEMAX: 1.0e+4
 
 h_intensity_by_pitch_angle_and_gyrophase:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: h_intensity_by_pitch_angle_and_gyrophase
   DEPEND_1: energy_h
   DEPEND_2: pitch_angle
@@ -249,8 +231,7 @@ h_intensity_by_pitch_angle_and_gyrophase:
   SCALEMAX: 1.0e+4
 
 he3he4_intensity_by_pitch_angle:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: he3he4_intensity_by_pitch_angle
   DEPEND_1: energy_he3he4
   DEPEND_2: pitch_angle
@@ -265,8 +246,7 @@ he3he4_intensity_by_pitch_angle:
   SCALEMAX: 1.0e+4
 
 he3he4_intensity_by_pitch_angle_and_gyrophase:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: he3he4_intensity_by_pitch_angle_and_gyrophase
   DEPEND_1: energy_he3he4
   DEPEND_2: pitch_angle
@@ -283,8 +263,7 @@ he3he4_intensity_by_pitch_angle_and_gyrophase:
   SCALEMAX: 1.0e+4
 
 cno_intensity_by_pitch_angle:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: cno_intensity_by_pitch_angle
   DEPEND_1: energy_cno
   DEPEND_2: pitch_angle
@@ -299,8 +278,7 @@ cno_intensity_by_pitch_angle:
   SCALEMAX: 1.0e+4
 
 cno_intensity_by_pitch_angle_and_gyrophase:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: cno_intensity_by_pitch_angle_and_gyrophase
   DEPEND_1: energy_cno
   DEPEND_2: pitch_angle
@@ -317,8 +295,7 @@ cno_intensity_by_pitch_angle_and_gyrophase:
   SCALEMAX: 1.0e+4
 
 fe_intensity_by_pitch_angle:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: fe_intensity_by_pitch_angle
   DEPEND_1: energy_fe
   DEPEND_2: pitch_angle
@@ -333,8 +310,7 @@ fe_intensity_by_pitch_angle:
   SCALEMAX: 1.0e+4
 
 fe_intensity_by_pitch_angle_and_gyrophase:
-  <<: *primary_data_variable
-  <<: *float_data
+  <<: [*float_data, *primary_data_variable]
   NAME: fe_intensity_by_pitch_angle_and_gyrophase
   DEPEND_1: energy_fe
   DEPEND_2: pitch_angle

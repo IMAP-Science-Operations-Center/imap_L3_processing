@@ -250,6 +250,27 @@ class TestCdfUtils(TestCase):
                 ):
                     self.assertEqual("epoch", variable.get("DEPEND_0"))
 
+    def test_cdf_attribute_yaml_has_no_duplicate_merge_keys(self):
+        def duplicate_merge_keys(node, path=""):
+            duplicates = []
+            if isinstance(node, yaml.MappingNode):
+                merge_keys = [key for key, _ in node.value if key.value == "<<"]
+                if len(merge_keys) > 1:
+                    duplicates.append(path)
+                for key, value in node.value:
+                    duplicates.extend(
+                        duplicate_merge_keys(value, f"{path}.{key.value}" if path else key.value)
+                    )
+            elif isinstance(node, yaml.SequenceNode):
+                for item in node.value:
+                    duplicates.extend(duplicate_merge_keys(item, path))
+            return duplicates
+
+        yaml_path = Path(cdf.__file__).parent / "config"
+        for filename in sorted(yaml_path.glob("*.yaml")):
+            with self.subTest(filename.name), open(filename) as file:
+                self.assertEqual([], duplicate_merge_keys(yaml.compose(file)))
+
     def _epoch_meets_schema(self, yaml_data: dict):
         epoch_delta_types = ["epoch_delta", "epoch_delta_plus", "epoch_delta_minus"]
         if any(epoch_delta_type in yaml_data for epoch_delta_type in epoch_delta_types):
