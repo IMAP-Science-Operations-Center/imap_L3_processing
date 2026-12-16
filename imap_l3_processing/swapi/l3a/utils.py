@@ -41,7 +41,7 @@ from imap_l3_processing.swapi.constants import (
 )
 from imap_l3_processing.swapi.l3a.models import SwapiL2Data
 from imap_l3_processing.swapi.l3a.science.solar_wind.params import SolarWindParams
-from imap_l3_processing.swapi.quality_flags import SWEEP_INVALIDATING_L1A_FLAGS, SwapiL1aFlags
+from imap_l3_processing.swapi.quality_flags import SWEEP_INVALIDATING_L1A_FLAGS, SwapiL3Flags
 from imap_l3_processing.swapi.response.deadtime import deadtime_factor
 
 
@@ -93,7 +93,7 @@ def read_l2_swapi_data(cdf: CDF) -> SwapiL2Data:
     sci_start_times = pycdf.lib.v_datetime_to_tt2000(
         [datetime.fromisoformat(x) for x in cdf["sci_start_time"][...]]
     )
-    flags = read_variable_and_mask_fill_values(cdf["swp_l1a_flags"]).filled(SwapiL1aFlags.NONE)
+    flags = read_variable_and_mask_fill_values(cdf["swp_l1a_flags"]).filled(SwapiL3Flags.NONE)
     invalid_sweeps = np.any(flags & SWEEP_INVALIDATING_L1A_FLAGS, axis=1)
 
     coincidence_count_rate = read_numeric_variable(cdf["swp_coin_rate"])
