@@ -1156,7 +1156,8 @@ class TestHitProcessor(TestCase):
             b_side_rate_indices=np.arange(6, 12),
             delta_e_mev=np.array([0.5, 0.5, 1.0, 1.0, 2.0, 3.0]),
             geometry_factor_cm2_sr=np.ones(6),
-            background=np.zeros(6),
+            a_side_background=np.zeros(6),
+            b_side_background=np.zeros(6),
         )
         mock_fetch_dependencies.return_value = HitL3ElectronDependencies(
             ialirt_rates=HitL1bIalirtRates(
@@ -1264,7 +1265,8 @@ class TestHitProcessor(TestCase):
             b_side_rate_indices=np.arange(6, 12),
             delta_e_mev=np.ones(6),
             geometry_factor_cm2_sr=np.ones(6),
-            background=np.zeros(6),
+            a_side_background=np.zeros(6),
+            b_side_background=np.zeros(6),
         )
         rates = np.zeros((2, 20))
         mock_fetch_dependencies.return_value = HitL3ElectronDependencies(

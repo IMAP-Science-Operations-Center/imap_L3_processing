@@ -8,6 +8,7 @@ from imap_l3_processing.hit.l3.electron.science.electron_intensity_factors impor
 
 SECONDS_PER_L1B_FRAME = 60
 IALIRT_RATE_COUNT = 20
+ELECTRON_INTENSITY_VALIDMIN = 0.0
 
 
 @dataclass
@@ -32,10 +33,16 @@ def calculate_electron_intensities(
         )
     per_bin_divisor = SECONDS_PER_L1B_FRAME * factors.delta_e_mev * factors.geometry_factor_cm2_sr
     return ElectronIntensities(
-        a_side=(rates[:, factors.a_side_rate_indices] - factors.background) / per_bin_divisor,
+        a_side=np.maximum(
+            (rates[:, factors.a_side_rate_indices] - factors.a_side_background) / per_bin_divisor,
+            ELECTRON_INTENSITY_VALIDMIN,
+        ),
         a_side_delta_plus=rates_delta_plus[:, factors.a_side_rate_indices] / per_bin_divisor,
         a_side_delta_minus=rates_delta_minus[:, factors.a_side_rate_indices] / per_bin_divisor,
-        b_side=(rates[:, factors.b_side_rate_indices] - factors.background) / per_bin_divisor,
+        b_side=np.maximum(
+            (rates[:, factors.b_side_rate_indices] - factors.b_side_background) / per_bin_divisor,
+            ELECTRON_INTENSITY_VALIDMIN,
+        ),
         b_side_delta_plus=rates_delta_plus[:, factors.b_side_rate_indices] / per_bin_divisor,
         b_side_delta_minus=rates_delta_minus[:, factors.b_side_rate_indices] / per_bin_divisor,
     )

@@ -12,6 +12,9 @@ from imap_data_access.processing_input import (
 from spacepy.pycdf import CDF
 
 import imap_l3_data_processor
+from imap_l3_processing.hit.l3.electron.science.electron_intensity import (
+    ELECTRON_INTENSITY_VALIDMIN,
+)
 from tests.integration.integration_test_helpers import mock_imap_data_access
 from tests.test_helpers import get_run_local_data_path, get_test_data_path
 
@@ -141,7 +144,7 @@ class HitProcessorIntegration(unittest.TestCase):
         input_files = [
             get_test_data_path("hit/electron/imap_hit_l1b_standard-rates_20260601_v001.0003.cdf"),
             get_test_data_path(
-                "hit/electron/imap_hit_electron-intensity-factors_20260513_v001.csv"
+                "hit/electron/imap_hit_electron-intensity-factors_20260513_v002.csv"
             ),
         ]
         output_path = self._run_hit_l3_product(
@@ -178,3 +181,9 @@ class HitProcessorIntegration(unittest.TestCase):
         self.assertEqual((1440, 6), b_side.shape)
         np.testing.assert_array_equal(np.isfinite(a_side), np.full((1440, 6), True))
         np.testing.assert_array_equal(np.isfinite(b_side), np.full((1440, 6), True))
+        np.testing.assert_array_equal(
+            a_side >= ELECTRON_INTENSITY_VALIDMIN, np.full((1440, 6), True)
+        )
+        np.testing.assert_array_equal(
+            b_side >= ELECTRON_INTENSITY_VALIDMIN, np.full((1440, 6), True)
+        )
