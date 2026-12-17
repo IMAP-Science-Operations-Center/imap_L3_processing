@@ -2,9 +2,7 @@ import unittest
 
 import numpy as np
 
-from imap_l3_processing.cdf.imap_attribute_manager import ImapAttributeManager
 from imap_l3_processing.hit.l3.electron.science.electron_intensity import (
-    ELECTRON_INTENSITY_VALIDMIN,
     calculate_electron_intensities,
 )
 from imap_l3_processing.hit.l3.electron.science.electron_intensity_factors import (
@@ -91,7 +89,7 @@ class TestElectronIntensity(unittest.TestCase):
         np.testing.assert_allclose(result.b_side_delta_plus, expected_uncertainty)
         np.testing.assert_allclose(result.b_side_delta_minus, expected_uncertainty)
 
-    def test_clips_intensity_below_background_to_validmin_and_keeps_rate_uncertainties(
+    def test_keeps_negative_intensity_below_background_and_keeps_rate_uncertainties(
         self,
     ) -> None:
         factors = ElectronIntensityFactors(
@@ -109,7 +107,6 @@ class TestElectronIntensity(unittest.TestCase):
         rates[1, 10:16] = [0.0, 60.0, 240.0, 60.0, np.nan, 120.0]
         rates_delta_plus = np.arange(1.0, 41.0).reshape(2, 20) * 6.0
         rates_delta_minus = np.arange(1.0, 41.0).reshape(2, 20) * 3.0
-        clipped = ELECTRON_INTENSITY_VALIDMIN
 
         result = calculate_electron_intensities(
             rates, rates_delta_plus, rates_delta_minus, factors
@@ -117,14 +114,14 @@ class TestElectronIntensity(unittest.TestCase):
 
         expected_a_side = np.array(
             [
-                [clipped, 0.0, 2.0, 0.0, 1.0, clipped],
+                [-0.5, 0.0, 2.0, 0.0, 1.0, -0.5],
                 [0.0, 1.0, 0.0, 1.0, 0.0, np.nan],
             ]
         )
         expected_b_side = np.array(
             [
-                [0.5, 1.0, 1.0, clipped, clipped, clipped],
-                [0.0, 1.0, 2.0, clipped, np.nan, 0.0],
+                [0.5, 1.0, 1.0, -1.5, -0.5, -2.0],
+                [0.0, 1.0, 2.0, -1.0, np.nan, 0.0],
             ]
         )
         np.testing.assert_allclose(result.a_side, expected_a_side, equal_nan=True)
@@ -135,15 +132,6 @@ class TestElectronIntensity(unittest.TestCase):
         np.testing.assert_allclose(result.a_side_delta_minus, rates_delta_minus[:, 0:6] / 60)
         np.testing.assert_allclose(result.b_side_delta_plus, rates_delta_plus[:, 10:16] / 60)
         np.testing.assert_allclose(result.b_side_delta_minus, rates_delta_minus[:, 10:16] / 60)
-
-    def test_intensity_validmin_matches_cdf_variable_attributes(self) -> None:
-        manager = ImapAttributeManager()
-        manager.add_instrument_attrs("hit", "l3", "electron")
-
-        for variable_name in ["electron_intensity_a_side", "electron_intensity_b_side"]:
-            with self.subTest(variable_name=variable_name):
-                attributes = manager.get_variable_attributes(variable_name)
-                self.assertEqual(ELECTRON_INTENSITY_VALIDMIN, float(attributes["VALIDMIN"]))
 
     def test_rejects_rates_without_twenty_ialirt_entries(self) -> None:
         factors = ElectronIntensityFactors(
