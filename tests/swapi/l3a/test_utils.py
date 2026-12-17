@@ -210,11 +210,7 @@ class TestReadL2SwapiData(TestCase):
         temp_cdf["esa_energy"] = np.array([[1, -1e31], [3, 4]], dtype=float)
         temp_cdf["swp_coin_rate"] = np.array([[5, 6], [7, -1e31]], dtype=float)
         temp_cdf["swp_coin_rate_stat_uncert_plus"] = np.array([[2, 2], [-1e31, 2]], dtype=float)
-        temp_cdf.new(
-            "swp_l1a_flags",
-            data=np.zeros((2, 2), dtype=np.uint32),
-            type=spacepy.pycdf.const.CDF_UINT4,
-        )
+        temp_cdf["swp_l1a_flags"] = np.zeros((2, 2), dtype=np.uint32)
 
         temp_cdf["sci_start_time"].attrs["FILLVAL"] = "0"
         temp_cdf["esa_energy"].attrs["FILLVAL"] = -1e31
@@ -265,7 +261,7 @@ class TestReadL2SwapiData(TestCase):
         temp_cdf["esa_energy"] = energy
         temp_cdf["swp_coin_rate"] = count_rate
         temp_cdf["swp_coin_rate_stat_uncert_plus"] = count_rate_uncertainty
-        temp_cdf.new("swp_l1a_flags", data=flags, type=spacepy.pycdf.const.CDF_UINT4)
+        temp_cdf["swp_l1a_flags"] = flags
 
         temp_cdf["sci_start_time"].attrs["FILLVAL"] = "0"
         temp_cdf["esa_energy"].attrs["FILLVAL"] = -1e31
@@ -281,8 +277,8 @@ class TestReadL2SwapiData(TestCase):
             np.array(
                 [
                     [1, 2, 3],
-                    [4,5,6],
-                    [7,8,9],
+                    [4, 5, 6],
+                    [7, 8, 9],
                     nan_sweep,
                     [13, 14, 15],
                     [16, 17, 18],
@@ -294,8 +290,8 @@ class TestReadL2SwapiData(TestCase):
             np.array(
                 [
                     [0.1, 0.2, 0.3],
-                    [0.4,0.5,0.6],
-                    [0.7,0.8,0.9],
+                    [0.4, 0.5, 0.6],
+                    [0.7, 0.8, 0.9],
                     nan_sweep,
                     [1.3, 1.4, 1.5],
                     [1.6, 1.7, 1.8],
