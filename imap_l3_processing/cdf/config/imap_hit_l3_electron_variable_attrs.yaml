@@ -98,7 +98,7 @@ electron_energy_label:
 electron_intensity_a_side:
   NAME: electron_intensity_a_side
   DATA_TYPE: CDF_REAL4
-  CATDESC: A-side electron intensity by energy, propagating toward the Sun
+  CATDESC: A-side background-subtracted electron intensity by energy
   VAR_TYPE: data
   RECORD_VARYING: RV
   DEPEND_0: epoch
@@ -109,7 +109,7 @@ electron_intensity_a_side:
   FORMAT: g9.3
   LABLAXIS: A-side intensity
   UNITS: "#/(cm^2-s-sr-MeV)"
-  VALIDMIN: 0
+  VALIDMIN: -1000
   VALIDMAX: 10000000000
   FILLVAL: -1.0000E+31
   LABL_PTR_1: electron_energy_label
@@ -122,6 +122,7 @@ electron_intensity_a_side:
   VAR_NOTES: >-
     A side, propagating toward the Sun. Intensity follows Algorithm Document Eq. 32,
     J = (q - b) / (60 * delta_E * G), over the 60 s L1B frame.
+    Negative values indicate low foreground and should be included in time averages.
     No data is produced before 2026-05-13.
 electron_intensity_a_side_delta_plus:
   NAME: electron_intensity_a_side_delta_plus
@@ -166,7 +167,7 @@ electron_intensity_a_side_delta_minus:
 electron_intensity_b_side:
   NAME: electron_intensity_b_side
   DATA_TYPE: CDF_REAL4
-  CATDESC: B-side electron intensity by energy, propagating away from the Sun
+  CATDESC: B-side background-subtracted electron intensity by energy
   VAR_TYPE: data
   RECORD_VARYING: RV
   DEPEND_0: epoch
@@ -177,7 +178,7 @@ electron_intensity_b_side:
   FORMAT: g9.3
   LABLAXIS: B-side intensity
   UNITS: "#/(cm^2-s-sr-MeV)"
-  VALIDMIN: 0
+  VALIDMIN: -1000
   VALIDMAX: 10000000000
   FILLVAL: -1.0000E+31
   LABL_PTR_1: electron_energy_label
@@ -190,6 +191,7 @@ electron_intensity_b_side:
   VAR_NOTES: >-
     B side, propagating away from the Sun. Intensity follows Algorithm Document Eq. 32,
     J = (q - b) / (60 * delta_E * G), over the 60 s L1B frame.
+    Negative values indicate low foreground and should be included in time averages.
     No data is produced before 2026-05-13.
 electron_intensity_b_side_delta_plus:
   NAME: electron_intensity_b_side_delta_plus
