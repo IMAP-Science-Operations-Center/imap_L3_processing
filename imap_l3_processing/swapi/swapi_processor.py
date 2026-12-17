@@ -19,6 +19,7 @@ from imap_l3_processing.swapi.l3a.chunk_fits import (
     PuiChunkFitter,
 )
 from imap_l3_processing.swapi.l3a.models import (
+    SwapiL2Data,
     SwapiL3AlphaSolarWindData,
     SwapiL3PickupIonData,
     SwapiL3ProtonSolarWindData,
@@ -39,7 +40,10 @@ from imap_l3_processing.swapi.l3b.science.calculate_solar_wind_vdf import (
     calculate_pui_solar_wind_vdf,
 )
 from imap_l3_processing.swapi.l3b.swapi_l3b_dependencies import SwapiL3BDependencies
-from imap_l3_processing.swapi.quality_flags import SwapiL3Flags
+from imap_l3_processing.swapi.quality_flags import (
+    INST_STATE_OFF_NOMINAL_L1A_FLAGS,
+    SwapiL3Flags,
+)
 from imap_l3_processing.swapi.species import Species
 from imap_l3_processing.utils import save_data
 
@@ -68,6 +72,20 @@ def _calculate_gse_velocities(result: dict[str, np.ndarray], species: str) -> No
 
     result[f"{species}_sw_velocity_gse"] = velocities_gse
     result[f"{species}_sw_velocity_gse_covariance"] = covariances_gse
+
+
+def _flag_off_nominal_instrument_state(
+    quality_flags: np.ndarray, chunks: list[SwapiL2Data]
+) -> np.ndarray:
+    chunk_is_off_nominal = np.array(
+        [np.any(chunk.quality_flags & INST_STATE_OFF_NOMINAL_L1A_FLAGS) for chunk in chunks],
+        dtype=bool,
+    )
+    return np.where(
+        chunk_is_off_nominal,
+        quality_flags | int(SwapiL3Flags.INST_STATE_OFF_NOMINAL),
+        quality_flags,
+    )
 
 
 class SwapiProcessor(Processor):
@@ -104,6 +122,9 @@ class SwapiProcessor(Processor):
         )
 
         result = runner.run(chunks, ProtonChunkFitter())
+        result["quality_flags"] = _flag_off_nominal_instrument_state(
+            result["quality_flags"], chunks
+        )
         _calculate_gse_velocities(result, "proton")
 
         return SwapiL3ProtonSolarWindData(
@@ -124,6 +145,9 @@ class SwapiProcessor(Processor):
 
         fitter = AlphaChunkFitter(dependencies.mag_data)
         result = runner.run(chunks, fitter)
+        result["quality_flags"] = _flag_off_nominal_instrument_state(
+            result["quality_flags"], chunks
+        )
         _calculate_gse_velocities(result, "alpha")
 
         if dependencies.mag_is_preliminary:
@@ -149,6 +173,9 @@ class SwapiProcessor(Processor):
             proton_sw_results=proton_results,
         )
         result = runner.run(pui_chunks, fitter)
+        result["quality_flags"] = _flag_off_nominal_instrument_state(
+            result["quality_flags"], pui_chunks
+        )
 
         metadata = replace(self.input_metadata, descriptor="pui-he")
         return SwapiL3PickupIonData(metadata, **result)
@@ -168,7 +195,8 @@ class SwapiProcessor(Processor):
         cdf_pui_deltas = []
         combined_energy_deltas = []
 
-        for data_chunk in chunk_l2_data(data, 50):
+        chunks = list(chunk_l2_data(data, 50))
+        for data_chunk in chunks:
             center_of_epoch = data_chunk.sci_start_time[0] + FIVE_MINUTES_IN_NANOSECONDS
             instrument_efficiency = dependencies.efficiency_calibration_table.relative_efficiency(
                 center_of_epoch, Species.PROTON
@@ -256,5 +284,8 @@ class SwapiProcessor(Processor):
                 [delta.delta_plus for delta in combined_energy_deltas]
             ),
             combined_differential_flux=np.array(combined_differential_fluxes),
+            quality_flags=_flag_off_nominal_instrument_state(
+                np.full(len(chunks), int(SwapiL3Flags.NONE)), chunks
+            ),
         )
         return l3b_combined_vdf

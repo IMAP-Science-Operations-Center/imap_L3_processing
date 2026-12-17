@@ -44,6 +44,8 @@ from imap_l3_processing.swapi.l3a.utils import (
 from tests.spice_test_case import SpiceTestCase
 from tests.swapi._helpers import proton_params
 
+SWP_L1A_FLAGS_FILLVAL = 4294967295
+
 
 def _analytic_speed_km_per_s(voltage: float, mass_kg: float, charge_c: float) -> float:
     return float(
@@ -82,8 +84,22 @@ class TestChunkL2Data(TestCase):
             ]
         )
 
+        quality_flags = np.array(
+            [
+                [0, 1, 2, 3, 4],
+                [5, 6, 7, 8, 9],
+                [10, 11, 12, 13, 14],
+                [15, 16, 17, 18, 19],
+            ],
+            dtype=np.uint32,
+        )
+
         data = SwapiL2Data(
-            epoch, energy, coincidence_count_rate, coincidence_count_rate_uncertainty
+            epoch,
+            energy,
+            coincidence_count_rate,
+            coincidence_count_rate_uncertainty,
+            quality_flags,
         )
         chunks = list(chunk_l2_data(data, 2))
 
@@ -109,6 +125,9 @@ class TestChunkL2Data(TestCase):
             expected_count_rate_uncertainty_chunk_1,
             first_chunk.coincidence_count_rate_uncertainty,
         )
+        np.testing.assert_array_equal(
+            np.array([[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]), first_chunk.quality_flags
+        )
 
         expected_count_rate_chunk_2 = np.array([[14, 15, 16, 17, 18], [19, 20, 21, 22, 23]])
         expected_count_rate_uncertainty_chunk_2 = np.array(
@@ -124,6 +143,9 @@ class TestChunkL2Data(TestCase):
             expected_count_rate_uncertainty_chunk_2,
             second_chunk.coincidence_count_rate_uncertainty,
         )
+        np.testing.assert_array_equal(
+            np.array([[10, 11, 12, 13, 14], [15, 16, 17, 18, 19]]), second_chunk.quality_flags
+        )
 
     def test_chunk_l2_data_partial_trailing_chunk_is_dropped(self):
         """When the sweep count is not a multiple of the chunk size, the trailing partial chunk is dropped rather than yielded short."""
@@ -133,6 +155,7 @@ class TestChunkL2Data(TestCase):
             energy=rates.copy(),
             coincidence_count_rate=rates.copy(),
             coincidence_count_rate_uncertainty=rates.copy(),
+            quality_flags=np.zeros((7, 4), dtype=np.uint32),
         )
         chunks = list(chunk_l2_data(data, 5))
         self.assertEqual(len(chunks), 1)
@@ -181,34 +204,102 @@ class TestReadL2SwapiData(TestCase):
             os.remove(path)
 
         temp_cdf = CDF("temp_cdf", "")
-        temp_cdf["sci_start_time"] = np.array(["2010-01-01T00:00:46.000"])
-        temp_cdf["esa_energy"] = np.array([1, -1e31, 3, 4], dtype=float)
-        temp_cdf["swp_coin_rate"] = np.array([5, 6, 7, -1e31], dtype=float)
-        temp_cdf["swp_coin_rate_stat_uncert_plus"] = np.array(
-            [2, 2, -1e31, 2, 2, 2, 2, 2], dtype=float
+        temp_cdf["sci_start_time"] = np.array(
+            ["2010-01-01T00:00:46.000", "2010-01-01T00:00:58.000"]
         )
+        temp_cdf["esa_energy"] = np.array([[1, -1e31], [3, 4]], dtype=float)
+        temp_cdf["swp_coin_rate"] = np.array([[5, 6], [7, -1e31]], dtype=float)
+        temp_cdf["swp_coin_rate_stat_uncert_plus"] = np.array([[2, 2], [-1e31, 2]], dtype=float)
+        temp_cdf["swp_l1a_flags"] = np.zeros((2, 2), dtype=np.uint32)
 
         temp_cdf["sci_start_time"].attrs["FILLVAL"] = "0"
         temp_cdf["esa_energy"].attrs["FILLVAL"] = -1e31
         temp_cdf["swp_coin_rate"].attrs["FILLVAL"] = -1e31
         temp_cdf["swp_coin_rate_stat_uncert_plus"].attrs["FILLVAL"] = -1e31
+        temp_cdf["swp_l1a_flags"].attrs["FILLVAL"] = SWP_L1A_FLAGS_FILLVAL
 
         temp_cdf.close()
 
         actual_swapi_l2_data = read_l2_swapi_data(CDF("temp_cdf.cdf"))
 
-        epoch_as_tt2000 = 315576112184000000
         np.testing.assert_array_equal(
-            np.array(epoch_as_tt2000), actual_swapi_l2_data.sci_start_time
+            np.array([315576112184000000, 315576124184000000]),
+            actual_swapi_l2_data.sci_start_time,
         )
-        np.testing.assert_array_equal(np.array([1, np.nan, 3, 4]), actual_swapi_l2_data.energy)
+        np.testing.assert_array_equal(np.array([[1, np.nan], [3, 4]]), actual_swapi_l2_data.energy)
         np.testing.assert_array_equal(
-            np.array([5, 6, 7, np.nan]), actual_swapi_l2_data.coincidence_count_rate
+            np.array([[5, 6], [7, np.nan]]), actual_swapi_l2_data.coincidence_count_rate
         )
         np.testing.assert_array_equal(
-            np.array([2, 2, np.nan, 2, 2, 2, 2, 2]),
+            np.array([[2, 2], [np.nan, 2]]),
             actual_swapi_l2_data.coincidence_count_rate_uncertainty,
         )
+
+    def test_reading_l2_data_into_model_nan_out_invalid_sweeps(
+        self,
+    ):
+        """read_l2_swapi_data replaces every coincidence count rate and uncertainty in a sweep with NaN when any ESA step of that sweep carries MACRO_RUNNING (bit 17); other flags and FILLVAL flag entries leave the sweep intact, and energies are never masked."""
+        flags = np.array(
+            [
+                [0, 0, 0],
+                [0, 2**15, 0],
+                [2**16, 0, 0],
+                [0, 0, 2**17],
+                [2**14 | 2**4, 2**0, 2**9],
+                [SWP_L1A_FLAGS_FILLVAL, 0, 0],
+            ],
+            dtype=np.uint32,
+        )
+        energy = np.tile(np.array([100.0, 200.0, 300.0]), (6, 1))
+        count_rate = np.arange(18, dtype=float).reshape(6, 3) + 1
+        count_rate_uncertainty = count_rate / 10
+
+        temp_cdf = CDF("temp_cdf", "")
+        temp_cdf["sci_start_time"] = np.array(
+            [f"2010-01-01T00:00:{second:02d}.000" for second in range(0, 60, 10)]
+        )
+        temp_cdf["esa_energy"] = energy
+        temp_cdf["swp_coin_rate"] = count_rate
+        temp_cdf["swp_coin_rate_stat_uncert_plus"] = count_rate_uncertainty
+        temp_cdf["swp_l1a_flags"] = flags
+
+        temp_cdf["sci_start_time"].attrs["FILLVAL"] = "0"
+        temp_cdf["esa_energy"].attrs["FILLVAL"] = -1e31
+        temp_cdf["swp_coin_rate"].attrs["FILLVAL"] = -1e31
+        temp_cdf["swp_coin_rate_stat_uncert_plus"].attrs["FILLVAL"] = -1e31
+        temp_cdf["swp_l1a_flags"].attrs["FILLVAL"] = SWP_L1A_FLAGS_FILLVAL
+        temp_cdf.close()
+
+        actual_swapi_l2_data = read_l2_swapi_data(CDF("temp_cdf.cdf"))
+
+        nan_sweep = [np.nan, np.nan, np.nan]
+        np.testing.assert_array_equal(
+            np.array(
+                [
+                    [1, 2, 3],
+                    [4, 5, 6],
+                    [7, 8, 9],
+                    nan_sweep,
+                    [13, 14, 15],
+                    [16, 17, 18],
+                ]
+            ),
+            actual_swapi_l2_data.coincidence_count_rate,
+        )
+        np.testing.assert_array_equal(
+            np.array(
+                [
+                    [0.1, 0.2, 0.3],
+                    [0.4, 0.5, 0.6],
+                    [0.7, 0.8, 0.9],
+                    nan_sweep,
+                    [1.3, 1.4, 1.5],
+                    [1.6, 1.7, 1.8],
+                ]
+            ),
+            actual_swapi_l2_data.coincidence_count_rate_uncertainty,
+        )
+        np.testing.assert_array_equal(energy, actual_swapi_l2_data.energy)
 
 
 class TestCalculateSwSpeed(TestCase):
@@ -519,6 +610,7 @@ class TestPuiChunkEpoch(TestCase):
             energy=empty_sweeps,
             coincidence_count_rate=empty_sweeps,
             coincidence_count_rate_uncertainty=empty_sweeps,
+            quality_flags=np.zeros((50, SWAPI_SWEEP_BIN_COUNT), dtype=np.uint32),
         )
 
         self.assertEqual(
@@ -540,6 +632,7 @@ class TestPuiChunkEpoch(TestCase):
             energy=empty_sweeps,
             coincidence_count_rate=empty_sweeps,
             coincidence_count_rate_uncertainty=empty_sweeps,
+            quality_flags=np.zeros((50, SWAPI_SWEEP_BIN_COUNT), dtype=np.uint32),
         )
         midpoint_of_starts = int((sweep_starts[0] + sweep_starts[-1]) // 2)
 

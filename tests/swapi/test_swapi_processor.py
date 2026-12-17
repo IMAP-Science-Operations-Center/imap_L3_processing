@@ -107,9 +107,13 @@ class TestSwapiProcessor(TestCase):
                 [0.1, 0.2, 0.3, 0.4, 0.5],
             ]
         )
-
+        quality_flags = np.full((4, 5), fill_value=SwapiL3Flags.NONE, dtype=np.uint32)
         chunk_of_five = SwapiL2Data(
-            epoch, energy_1d, coincidence_count_rate, coincidence_count_rate_uncertainty
+            epoch,
+            energy_1d,
+            coincidence_count_rate,
+            coincidence_count_rate_uncertainty,
+            quality_flags,
         )
 
         energy_fifty = np.tile(energy_1d * 2, (50, 1))
@@ -120,6 +124,7 @@ class TestSwapiProcessor(TestCase):
             energy_fifty,
             coincidence_count_rate_fifty,
             coincidence_count_rate_uncertainty_fifty,
+            quality_flags,
         )
 
         pui_runner_result = {
@@ -299,9 +304,13 @@ class TestSwapiProcessor(TestCase):
                 [0.1, 0.2, 0.3, 0.4, 0.5],
             ]
         )
-
+        quality_flags = np.full((4, 5), fill_value=SwapiL3Flags.NONE, dtype=np.uint32)
         chunk_of_five = SwapiL2Data(
-            epoch, energy, coincidence_count_rate, coincidence_count_rate_uncertainty
+            epoch,
+            energy,
+            coincidence_count_rate,
+            coincidence_count_rate_uncertainty,
+            quality_flags,
         )
 
         science_input = ScienceInput(
@@ -465,8 +474,13 @@ class TestSwapiProcessor(TestCase):
         )
         coincidence_count_rate_uncertainty = np.array([[0.1, 0.2, 0.3, 0.4, 0.5]] * 4)
 
+        quality_flags = np.full((4, 5), SwapiL3Flags.NONE, dtype=np.uint32)
         chunk_of_five = SwapiL2Data(
-            epoch, energy, coincidence_count_rate, coincidence_count_rate_uncertainty
+            epoch,
+            energy,
+            coincidence_count_rate,
+            coincidence_count_rate_uncertainty,
+            quality_flags,
         )
 
         runner_result = {
@@ -691,6 +705,7 @@ class TestSwapiProcessor(TestCase):
             n_sweeps
         )
         energy = coarse_energies
+        quality_flags = np.full((n_sweeps, n_bins), fill_value=SwapiL3Flags.NONE, dtype=np.uint32)
 
         first_chunk_initial_epoch = 10
         first_l2_data_chunk = SwapiL2Data(
@@ -698,6 +713,7 @@ class TestSwapiProcessor(TestCase):
             energy_per_sweep,
             coincidence_count_rate,
             coincidence_count_rate_uncertainty,
+            quality_flags,
         )
 
         second_chunk_initial_epoch = 60
@@ -706,6 +722,7 @@ class TestSwapiProcessor(TestCase):
             energy_per_sweep,
             coincidence_count_rate,
             coincidence_count_rate_uncertainty,
+            quality_flags,
         )
 
         mock_chunk_l2_data.return_value = [first_l2_data_chunk, second_l2_data_chunk]

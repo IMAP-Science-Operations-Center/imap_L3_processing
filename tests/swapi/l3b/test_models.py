@@ -9,6 +9,7 @@ from imap_l3_processing.models import InputMetadata
 from imap_l3_processing.swapi.l3a.models import (
     EPOCH_CDF_VAR_NAME,
     EPOCH_DELTA_CDF_VAR_NAME,
+    SWAPI_QUALITY_FLAGS_CDF_VAR_NAME,
 )
 from imap_l3_processing.swapi.l3b.models import (
     COMBINED_SOLAR_WIND_DIFFERENTIAL_FLUX_CDF_VAR_NAME,
@@ -19,6 +20,7 @@ from imap_l3_processing.swapi.l3b.models import (
     SOLAR_WIND_ENERGY_LABEL_CDF_VAR_NAME,
     SwapiL3BCombinedVDF,
 )
+from imap_l3_processing.swapi.quality_flags import SwapiL3Flags
 from tests.swapi.cdf_model_test_case import CdfModelTestCase
 
 
@@ -70,6 +72,15 @@ class TestModels(CdfModelTestCase):
             ]
         )
 
+        quality_flags = np.array(
+            [
+                SwapiL3Flags.NONE,
+                SwapiL3Flags.INST_STATE_OFF_NOMINAL,
+                SwapiL3Flags.PREDICTIVE_EPHEMERIS | SwapiL3Flags.BAD_FIT,
+            ],
+            dtype=np.uint16,
+        )
+
         expected_combined_energy_labels = np.array(["ESA 01", "ESA 02", "ESA 03", "ESA 04"])
 
         vdf = SwapiL3BCombinedVDF(
@@ -93,11 +104,12 @@ class TestModels(CdfModelTestCase):
             combined_differential_flux=uarray(
                 combined_differential_flux, combined_differential_flux_uncertainties
             ),
+            quality_flags=quality_flags,
         )
 
         variables = vdf.to_data_product_variables()
 
-        self.assertEqual(8, len(variables))
+        self.assertEqual(9, len(variables))
         self.assert_variable_attributes(
             variables[0], epoch, EPOCH_CDF_VAR_NAME, pycdf.const.CDF_TIME_TT2000
         )
@@ -130,4 +142,7 @@ class TestModels(CdfModelTestCase):
             variables[7],
             combined_differential_flux_uncertainties,
             COMBINED_SOLAR_WIND_DIFFERENTIAL_FLUX_DELTA_CDF_VAR_NAME,
+        )
+        self.assert_variable_attributes(
+            variables[8], quality_flags, SWAPI_QUALITY_FLAGS_CDF_VAR_NAME
         )

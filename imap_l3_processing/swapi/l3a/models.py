@@ -311,6 +311,7 @@ class SwapiL2Data:
     energy: np.ndarray[float]
     coincidence_count_rate: np.ndarray[float]
     coincidence_count_rate_uncertainty: np.ndarray[float]
+    quality_flags: np.ndarray[int]
 
 
 @dataclass

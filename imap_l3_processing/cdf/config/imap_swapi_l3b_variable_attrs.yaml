@@ -129,3 +129,23 @@ combined_energy_label:
   FORMAT: a20
   FILLVAL: ' '
   RECORD_VARYING: NRV
+swp_flags:
+  NAME: swp_flags
+  DATA_TYPE: CDF_UINT2
+  FIELDNAM: Quality Flags for SWAPI L3b
+  CATDESC: "Quality flags for SWAPI L3b (caution required if nonzero)"
+  DEPEND_0: epoch
+  VAR_TYPE: data
+  DISPLAY_TYPE: time_series
+  SCALETYP: linear
+  RECORD_VARYING: RV
+  FORMAT: I5
+  UNITS: '0: okay; nonzero: caution'
+  VALIDMIN: 0
+  VALIDMAX: 65534
+  FILLVAL: 65535
+  LABLAXIS: Quality flags for SWAPI L3b
+  VAR_NOTES: >-
+    Each bit corresponds to a specific potential concern. See release notes for details.
+    Bit 5: instrument state off nominal: at least one sweep in the averaging interval had CEM rate mitigation (voltage dipping) active or a housekeeping status flag set.
+    All other bits are reserved.
