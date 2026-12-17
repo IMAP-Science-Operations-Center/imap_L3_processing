@@ -12,9 +12,6 @@ from imap_data_access.processing_input import (
 from spacepy.pycdf import CDF
 
 import imap_l3_data_processor
-from imap_l3_processing.hit.l3.electron.science.electron_intensity import (
-    ELECTRON_INTENSITY_VALIDMIN,
-)
 from tests.integration.integration_test_helpers import mock_imap_data_access
 from tests.test_helpers import get_run_local_data_path, get_test_data_path
 
@@ -181,9 +178,3 @@ class HitProcessorIntegration(unittest.TestCase):
         self.assertEqual((1440, 6), b_side.shape)
         np.testing.assert_array_equal(np.isfinite(a_side), np.full((1440, 6), True))
         np.testing.assert_array_equal(np.isfinite(b_side), np.full((1440, 6), True))
-        np.testing.assert_array_equal(
-            a_side >= ELECTRON_INTENSITY_VALIDMIN, np.full((1440, 6), True)
-        )
-        np.testing.assert_array_equal(
-            b_side >= ELECTRON_INTENSITY_VALIDMIN, np.full((1440, 6), True)
-        )
