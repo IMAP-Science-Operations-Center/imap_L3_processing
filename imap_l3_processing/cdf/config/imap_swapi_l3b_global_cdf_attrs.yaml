@@ -11,3 +11,9 @@ imap_swapi_l3b_combined:
     and interstellar pickup ions (PUIs; combined H+ and He+) across
     a range of 0.1 to 20 keV/q.
     See https://imap.princeton.edu/spacecraft/instruments/solar-wind-and-pickup-ions-swapi for more details.
+  MODS:
+    - >-
+      Major version 2, Dec. 16, 2026 - Fill the VDFs and differential flux for the entire 10-minute
+      averaging window when any sweep in it has MACRO_RUNNING flagged. Set the new
+      INST_STATE_OFF_NOMINAL quality flag (bit 5 of swp_flags) when any sweep in the averaging window
+      carries a PCEM/SCEM rate-mitigation or housekeeping status flag.

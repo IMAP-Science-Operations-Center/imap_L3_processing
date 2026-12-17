@@ -65,3 +65,8 @@ imap_swapi_l3a_pui-he:
       rates corresponding to the He+ PUI range using forward modeling, accounting
       for the 3D instrument response and spacecraft spin. The PUI distribution is
       assumed isotropic in the proton solar wind comoving frame.
+  MODS:
+    - >-
+      Major version 2, Dec. 16, 2026 - Fill l2 counts for the entire sweep when MACRO_RUNNING is flagged.
+      Set the new INST_STATE_OFF_NOMINAL quality flag (bit 5 of swp_flags) when any sweep in the fit
+      window carries a PCEM/SCEM rate-mitigation or housekeeping status flag.
