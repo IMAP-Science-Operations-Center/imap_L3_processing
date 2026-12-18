@@ -532,6 +532,8 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
                 )
                 np.testing.assert_array_equal(f["N_CR"][...], [13])
                 self.assertEqual(const.CDF_INT2.value, f["N_CR"].type())
+            with CDF(str(expected_files[4].construct_path())) as f:
+                np.testing.assert_array_equal(f["ecliptic_bin"][...], "OMNI")
 
     @run_periodically(timedelta(days=14))
     @run_test_in_docker

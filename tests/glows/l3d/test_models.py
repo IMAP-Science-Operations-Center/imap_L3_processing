@@ -5,6 +5,7 @@ import numpy as np
 from imap_l3_processing.constants import CARRINGTON_ROTATION_IN_NANOSECONDS
 from imap_l3_processing.glows.l3d.models import (
     CR_CDF_VAR_NAME,
+    ECLIPTIC_BIN_CDF_VAR_NAME,
     ELECTRON_DENSITY_CDF_VAR_NAME,
     EPOCH_CDF_VAR_NAME,
     EPOCH_DELTA_CDF_VAR_NAME,
@@ -41,6 +42,7 @@ class TestModels(CdfModelTestCase):
         uv_anisotropy_flag = sentinel.uv_anisotropy_flag
         proton_density_flag = sentinel.proton_density_flag
         glows_flags = sentinel.glows_flags
+        ecliptic_bin = sentinel.ecliptic_bin
 
         data_product = GlowsL3DSolarParamsHistory(
             input_metadata=input_metadata,
@@ -58,6 +60,7 @@ class TestModels(CdfModelTestCase):
             uv_anisotropy_flag=uv_anisotropy_flag,
             proton_density_flag=proton_density_flag,
             glows_flags=glows_flags,
+            ecliptic_bin=ecliptic_bin,
         )
 
         variables = data_product.to_data_product_variables()
@@ -65,7 +68,7 @@ class TestModels(CdfModelTestCase):
         expected_epoch_delta = np.full_like(epoch, CARRINGTON_ROTATION_IN_NANOSECONDS / 2)
         expected_latitude_label = [f"{deg:.1f} degrees" for deg in latitude]
 
-        self.assertEqual(15, len(variables))
+        self.assertEqual(16, len(variables))
         variables = iter(variables)
         self.assert_variable_attributes(next(variables), epoch, EPOCH_CDF_VAR_NAME)
         self.assert_variable_attributes(
@@ -98,3 +101,5 @@ class TestModels(CdfModelTestCase):
             next(variables), proton_density_flag, PROTON_DENSITY_FLAG_CDF_VAR_NAME
         )
         self.assert_variable_attributes(next(variables), glows_flags, GLOWS_FLAGS_CDF_VAR_NAME)
+        self.assert_variable_attributes(next(variables), ecliptic_bin, ECLIPTIC_BIN_CDF_VAR_NAME)
+        self.assertIsNone(next(variables, None))

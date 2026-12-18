@@ -269,3 +269,17 @@ glows_flags:
     Bit 2: Solar wind alpha/proton density ratio not available in OMNI data; input GLOWS L3c file used nominal value of 0.04.
     Bit 3: Indicates that the last calculated CR in L3d was repeated to later CRs that could not be computed
     Other bits are reserved.
+ecliptic_bin:
+  NAME: ecliptic_bin
+  DATA_TYPE: CDF_CHAR
+  CATDESC: Source of values in equatorial plane.
+  VAR_TYPE: metadata
+  FIELDNAM: Ecliptic bin
+  FORMAT: a4
+  LABLAXIS: Ecliptic bin
+  FILLVAL: ' '
+  DISPLAY_TYPE: no_plot
+  RECORD_VARYING: NRV
+  VAR_NOTES: >-
+    Source of the values used for the equatorial plane.
+    OMNI: measurements from the OMNI assimilated data set.

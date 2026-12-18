@@ -97,6 +97,7 @@ def convert_json_to_l3d_data_product(
         uv_anisotropy_flag=l3d_json_dict["flags"]["uv-anis"],
         proton_density_flag=l3d_json_dict["flags"]["p-dens"],
         glows_flags=np.array(l3d_json_dict["glows_flags"], dtype=np.uint16),
+        ecliptic_bin=np.array(l3d_json_dict["header"]["ecliptic_bin"]),
     )
 
 

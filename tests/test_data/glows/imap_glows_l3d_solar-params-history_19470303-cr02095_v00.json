@@ -11,6 +11,7 @@
          "data_ancillary/imap_glows_electron-density-2010a_v003.dat"
       ],
       "external_dependeciens": "external_dependencies/lyman_alpha_composite.nc",
+      "ecliptic_bin": "OMNI",
       "l3b_input_filename": [
          "imap_glows_l3b_ion-rate-profile_20100422_v011.cdf",
          "imap_glows_l3b_ion-rate-profile_20100519_v011.cdf"
