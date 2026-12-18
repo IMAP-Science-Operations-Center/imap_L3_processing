@@ -21,7 +21,7 @@ dependencies = [
     "sammi-cdf==1.1.0",
     "scikit-learn==1.6.1",
     "scipy>=1.13.1",
-    "spacepy==0.7.0",
+    "spacepy>=0.8.0",
     "spiceypy==6.0.0",
     "uncertainties==3.2.2",
     "xarray==2025.3.1",
@@ -36,6 +36,7 @@ dependencies = [
 test = [
     "pytest>=8.3",
     "pytest-xdist>=3.6",
+    "filelock>=3.16",
 ]
 dev = [
     "dotenv>=0.9.9",

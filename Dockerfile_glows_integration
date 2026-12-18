@@ -21,7 +21,7 @@ RUN chmod +x survProbHi
 RUN chmod +x survProbLo
 RUN chmod +x survProbUltra
 COPY run_local.py .
-RUN uv sync --locked
+RUN uv sync --locked --extra test
 ENV IN_GLOWS_INTEGRATION_DOCKER = "set"
 ENV PYTHONPATH=$PYTHONPATH:/imap_l3_processing
 ENTRYPOINT ["uv", "run", "-m", "unittest"]

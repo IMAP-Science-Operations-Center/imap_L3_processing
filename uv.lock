@@ -804,6 +804,7 @@ dev = [
     { name = "ruff" },
 ]
 test = [
+    { name = "filelock" },
     { name = "pytest" },
     { name = "pytest-xdist" },
 ]
@@ -814,6 +815,7 @@ requires-dist = [
     { name = "astropy-healpix", specifier = "==1.1.2" },
     { name = "bitstring", specifier = "==4.3.0" },
     { name = "dotenv", marker = "extra == 'dev'", specifier = ">=0.9.9" },
+    { name = "filelock", marker = "extra == 'test'", specifier = ">=3.16" },
     { name = "hatchling" },
     { name = "imap-data-access", specifier = "==1.3.0" },
     { name = "imap-processing", specifier = ">=1.0.45" },
@@ -832,7 +834,7 @@ requires-dist = [
     { name = "sammi-cdf", specifier = "==1.1.0" },
     { name = "scikit-learn", specifier = "==1.6.1" },
     { name = "scipy", specifier = ">=1.13.1" },
-    { name = "spacepy", specifier = "==0.7.0" },
+    { name = "spacepy", specifier = ">=0.8.0" },
     { name = "spiceypy", specifier = "==6.0.0" },
     { name = "uncertainties", specifier = "==3.2.2" },
     { name = "uv-dynamic-versioning" },
@@ -2179,7 +2181,7 @@ wheels = [
 
 [[package]]
 name = "spacepy"
-version = "0.7.0"
+version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "h5py" },
@@ -2189,13 +2191,13 @@ dependencies = [
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scipy", version = "1.17.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d8/ed/d92fc202b52f76e4eae6d5af4ca5ccd2568aa9a2949e500f9923fce55d5e/spacepy-0.7.0.tar.gz", hash = "sha256:d970de02b1b8ec8451bc2f8077b8c9cc2597e897f52d6ab160a4e05fe5b4d192", size = 7667619, upload-time = "2024-11-08T19:49:44.814Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/46/c3/9be0b52233c3e76610d34e03c2939bc11a7bba4d6fe6aa9b40d764793cf8/spacepy-0.8.0.tar.gz", hash = "sha256:4b650a303925d8f9b8b4f93c7d32a3ee099a3d969b50f361a3f6ab824c53508d", size = 7481291, upload-time = "2026-12-12T01:14:31.022Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1f/a5/01c960bbbb9903af910f8ce78bcf30d11ad32b432ea7c1c1d99d04db9f0d/spacepy-0.7.0-cp37-abi3-macosx_10_9_x86_64.whl", hash = "sha256:a55f30865bb4ebf6f292d2d1a0abfb89045ad0702e052ac40456eb4add25d852", size = 6058790, upload-time = "2024-11-08T19:49:24.37Z" },
-    { url = "https://files.pythonhosted.org/packages/19/0f/d43e6d2abe1aadf469e98ef0fa835b48b2d00ee2a14080ed45fbfea66f58/spacepy-0.7.0-cp37-abi3-macosx_11_0_arm64.whl", hash = "sha256:44b2542837a3f07ee8a77a4ac16754ea5b26b90cdf895182696cb566123561b4", size = 5276272, upload-time = "2024-11-08T19:49:28.46Z" },
-    { url = "https://files.pythonhosted.org/packages/8f/f0/591e8d97c8b74f63215cc01a42241d2b263dfb2042b115f0c9bef2cb8188/spacepy-0.7.0-cp37-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:7cca4f39ac796d8b8c8dc362639fed019ee2c1fb164b7f9cf8404ead292ffead", size = 4429467, upload-time = "2024-11-08T19:49:32.448Z" },
-    { url = "https://files.pythonhosted.org/packages/01/a0/1d4fb06d2093d7242325d31f2a7ab56eff41256c37c4d581a39cbb360d70/spacepy-0.7.0-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:61b160bb422e3a85dac2e5ee163d3f01112524d7f30da1d64ae839ebad7cbd27", size = 5017597, upload-time = "2024-11-08T19:49:36.219Z" },
-    { url = "https://files.pythonhosted.org/packages/53/8e/d84fe929d412123646f357183d2f8157ced9513cb172bdabb1cfef898a79/spacepy-0.7.0-cp37-abi3-win_amd64.whl", hash = "sha256:aba3d27e27c43dd310152eb618698f517c1d5117579e6d8cd062f7834ebf78d6", size = 4469451, upload-time = "2024-11-08T19:49:40.049Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/1b/903ef75c68629f3a48413a9a9f7ccf4f17c56d3caaa4d71107e92ef0b477/spacepy-0.8.0-cp37-abi3-macosx_10_9_x86_64.whl", hash = "sha256:4dabef3653ca17a180c3ae7f68d639131539c120641c0b19e635303bc7730ae3", size = 5771544, upload-time = "2026-12-12T01:14:15.614Z" },
+    { url = "https://files.pythonhosted.org/packages/59/74/5f542991fca38bdbf48c7b24ab61e207e8fe63c08e82f2b30aac11ff62b2/spacepy-0.8.0-cp37-abi3-macosx_11_0_arm64.whl", hash = "sha256:5d0237fec774814dd58da00d40634552204d22f39785669942982939bd00ec68", size = 4371219, upload-time = "2026-12-16T19:42:51.337Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/8f/0892d65eccb620af1ec71fdb25ff15625308d3b4911be2a58abd7342773d/spacepy-0.8.0-cp37-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:a5e379c6a7f20cd9d7d11d2aaecd3034a77943c414b5d9cae7b30337c52862f1", size = 4164011, upload-time = "2026-12-12T01:14:20.103Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/3d/c5587675611bc28709f460b244204d8efaca1f5de1caf3015f8723c0c414/spacepy-0.8.0-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:17817982dd4a577d2c96453640ec10f3b12855eec66e759f9cd2334c48a5fc52", size = 4762949, upload-time = "2026-12-12T01:14:22.63Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/e5/3f646b1753fdcdf654d3c334c20f0d564ba0beebe4be1552d83452f3f7ba/spacepy-0.8.0-cp37-abi3-win_amd64.whl", hash = "sha256:fecf7cdab082512b7949f24a2aead0576b60c9ad5c26bde94104271ff72fe7ba", size = 4359067, upload-time = "2026-12-12T01:14:26.174Z" },
 ]
 
 [[package]]

@@ -12,6 +12,7 @@ from unittest.mock import Mock
 
 import imap_data_access
 import numpy as np
+from filelock import FileLock
 from imap_data_access import AncillaryFilePath, ScienceFilePath, SPICEFilePath
 from imap_data_access.file_validation import Version, generate_imap_file_path
 
@@ -326,12 +327,25 @@ class PeriodicallyRunTest:
     last_run: str | None
 
 
+PERIODICALLY_RUN_TESTS_PATH = Path(__file__).parent / "periodically_run_tests.json"
+PERIODICALLY_RUN_TESTS_LOCK_PATH = (
+    Path(tempfile.gettempdir()) / "imap_l3_periodically_run_tests.json.lock"
+)
+
+
+def _record_periodic_run(test_name: str, last_run: str | None) -> None:
+    with FileLock(PERIODICALLY_RUN_TESTS_LOCK_PATH):
+        periodically_run_tests = json.loads(PERIODICALLY_RUN_TESTS_PATH.read_text())
+        periodically_run_tests[test_name] = last_run
+        PERIODICALLY_RUN_TESTS_PATH.write_text(json.dumps(periodically_run_tests, indent=4))
+
+
 def run_periodically(frequency: timedelta):
     def run_periodically_decorator(test_item):
         @wraps(test_item)
         def test_thing(*args):
-            periodically_run_tests_path = Path(__file__).parent / "periodically_run_tests.json"
-            periodically_run_tests = json.loads(periodically_run_tests_path.read_text())
+            with FileLock(PERIODICALLY_RUN_TESTS_LOCK_PATH):
+                periodically_run_tests = json.loads(PERIODICALLY_RUN_TESTS_PATH.read_text())
 
             last_run = periodically_run_tests.get(test_item.__name__)
 
@@ -344,15 +358,9 @@ def run_periodically(frequency: timedelta):
 
             try:
                 test_item(*args)
-                periodically_run_tests[test_item.__name__] = datetime.now().isoformat()
-                periodically_run_tests_path.write_text(
-                    json.dumps(periodically_run_tests, indent=4)
-                )
+                _record_periodic_run(test_item.__name__, datetime.now().isoformat())
             except Exception:
-                periodically_run_tests[test_item.__name__] = None
-                periodically_run_tests_path.write_text(
-                    json.dumps(periodically_run_tests, indent=4)
-                )
+                _record_periodic_run(test_item.__name__, None)
                 raise
 
         return test_thing
