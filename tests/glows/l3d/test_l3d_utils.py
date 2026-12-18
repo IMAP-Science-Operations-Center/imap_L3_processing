@@ -496,6 +496,7 @@ class TestL3dUtils(unittest.TestCase):
         self.assertEqual(846, len(l3d_data_product.glows_flags))
         self.assertEqual(0, int(l3d_data_product.glows_flags[0]))
         self.assertEqual(0, int(l3d_data_product.glows_flags[-1]))
+        np.testing.assert_array_equal(np.array("OMNI"), l3d_data_product.ecliptic_bin, strict=True)
 
     def test_get_parent_file_names_from_l3d_json(self):
         path_to_l3d_output_folder = get_test_data_path("glows/science/data_l3d")

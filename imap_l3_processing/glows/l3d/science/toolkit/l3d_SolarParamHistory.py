@@ -22,6 +22,8 @@ class SolarParamsHistory:
     _check_ini_data(self)
     find_fn_initial(self)
     _generate_cr_solar_params(self,CR, data_l3b, data_l3c)
+    _add_previous_node(self,idx_read,data_l3b,t_ini)
+    _anchor_sw_profile_to_ecliptic(self,l3c,param)
     generate_initial_history(self,fn_list)
     generate_hdr_txt_ini(self,fn_dict)
     generate_hdr_txt(self,fn_dict)
@@ -110,6 +112,8 @@ class SolarParamsHistory:
             "filename": None,
             "ancillary_data_files": None,
             "external_dependeciens": ext_dependencies["lya_raw_data"],
+            # equatorial bins of speed and p-dens anchored to OMNI (v5)
+            "ecliptic_bin": "OMNI",
             "l3b_input_filename": [],
             "l3c_input_filename": [],
         }
@@ -220,8 +224,12 @@ class SolarParamsHistory:
             idx_read_c = [idx_read_c[0]]
             cr_params["uv-anis"] = data_l3b[idx_current]["uv_anisotropy_factor"]
             cr_params["phion"] = data_l3b[idx_current]["ion_rate_profile"]["ph_rate"][Nmid]
-            cr_params["p-dens"] = data_l3c[idx_current]["solar_wind_profile"]["proton_density"]
-            cr_params["speed"] = data_l3c[idx_current]["solar_wind_profile"]["plasma_speed"]
+            cr_params["p-dens"] = self._anchor_sw_profile_to_ecliptic(
+                data_l3c[idx_current], "proton_density"
+            )
+            cr_params["speed"] = self._anchor_sw_profile_to_ecliptic(
+                data_l3c[idx_current], "plasma_speed"
+            )
             p_dens_ecl = data_l3c[idx_current]["solar_wind_ecliptic"]["proton_density"]
             a_abundance_ecl = data_l3c[idx_current]["solar_wind_ecliptic"]["alpha_abundance"]
             cr_params["e-dens"] = p_dens_ecl * (1 + 2 * a_abundance_ecl)
@@ -229,21 +237,31 @@ class SolarParamsHistory:
             # if idx_read_b[-1]>=len(CR_list_b): raise Exception('L3d not generated: there is not enough L3b data to interpolate')
             # if idx_read_c[-1]>=len(CR_list_c): raise Exception('L3d not generated: there is not enough L3c data to interpolate')
 
-            # mean time based on the light curves that were actually used during L3b processing (after removing bad-days and bad-seasons)
-            t_b = Time(np.array([data_l3b[i]["date"] for i in idx_read_b]))
-            t_c = Time(np.array([data_l3b[i]["date"] for i in idx_read_c]))
+            # time nodes that will be used for interpolation: the previous node, the current and the next available
+            # L3bc dates. The previous node is the previous available L3bc (if it is later than the last record of
+            # the initial file), otherwise the last record of the initial file. Thus the value at CR.5 is
+            # interpolated between the mean time of the current CR and the next node (mean time before CR.5)
+            # or the previous node (mean time after CR.5).
+            # (bug in v4: the previous node was always the last record of the initial file)
+            # Usually t_b=t_c, but there could be a cases when for a current CR L3b was generated and L3c is not.
+            # Then we can still generate L3d if we have both L3b and L3c for later CR
+            t_ini = fun.jd_fm_Carrington(self.ini_data["CR_last"])
+            idx_nods_b = self._add_previous_node(idx_read_b, data_l3b, t_ini)
+            idx_nods_c = self._add_previous_node(idx_read_c, data_l3b, t_ini)
+            # True if the last record of the initial file is the previous node
+            ini_b = len(idx_nods_b) == len(idx_read_b)
+            ini_c = len(idx_nods_c) == len(idx_read_c)
 
-            # time nodes that will be used for interpolation. The first one is the last time stamp from the previous CR, the second and the third are next available L3bc dates
-            # Usually t_b=t_c, but there could be a cases when for a current CR L3b was generated and L3c is not. Then we can still generate L3d if we have both L3b and L3c for later CR
-            t_nods_b = np.concatenate([[fun.jd_fm_Carrington(self.ini_data["CR_last"])], t_b.jd])
-            t_nods_c = np.concatenate([[fun.jd_fm_Carrington(self.ini_data["CR_last"])], t_c.jd])
+            # mean time based on the light curves that were actually used during L3b processing (after removing bad-days and bad-seasons)
+            t_b = Time(np.array([data_l3b[i]["date"] for i in idx_nods_b]))
+            t_c = Time(np.array([data_l3b[i]["date"] for i in idx_nods_c]))
+            t_nods_b = np.concatenate([[t_ini] * ini_b, t_b.jd])
+            t_nods_c = np.concatenate([[t_ini] * ini_c, t_c.jd])
 
             # UV-anisotropy
-            anisotropy = np.concatenate(
-                [
-                    [self.ini_data["data"]["uv-anis"][-1]],
-                    np.array([data_l3b[i]["uv_anisotropy_factor"] for i in idx_read_b]),
-                ]
+            anisotropy = np.array(
+                [self.ini_data["data"]["uv-anis"][-1]] * ini_b
+                + [data_l3b[i]["uv_anisotropy_factor"] for i in idx_nods_b]
             )
             cr_params["uv-anis"] = np.array(
                 [
@@ -254,31 +272,26 @@ class SolarParamsHistory:
 
             # photoion in the ecliptic plane
             Nmid = int(len(data_l3b[0]["ion_rate_profile"]["lat_grid"]) / 2)
-            ph_b = np.concatenate(
-                [
-                    [self.ini_data["data"]["phion"][-1]],
-                    np.array(
-                        [data_l3b[i]["ion_rate_profile"]["ph_rate"][Nmid] for i in idx_read_b]
-                    ),
-                ]
+            ph_b = np.array(
+                [self.ini_data["data"]["phion"][-1]] * ini_b
+                + [data_l3b[i]["ion_rate_profile"]["ph_rate"][Nmid] for i in idx_nods_b]
             )
             cr_params["phion"] = np.interp(t_CR.jd, t_nods_b, ph_b)
 
             # solar wind parameters (plasma speed, proton density)
-            p_dens = np.concatenate(
-                [
-                    [self.ini_data["data"]["p-dens"][-1]],
-                    np.array(
-                        [data_l3c[i]["solar_wind_profile"]["proton_density"] for i in idx_read_c]
-                    ),
+            # (equatorial bins of the L3c profiles anchored to the ecliptic values from OMNI)
+            p_dens = np.array(
+                [self.ini_data["data"]["p-dens"][-1]] * ini_c
+                + [
+                    self._anchor_sw_profile_to_ecliptic(data_l3c[i], "proton_density")
+                    for i in idx_nods_c
                 ]
             )
-            sw_speed = np.concatenate(
-                [
-                    [self.ini_data["data"]["speed"][-1]],
-                    np.array(
-                        [data_l3c[i]["solar_wind_profile"]["plasma_speed"] for i in idx_read_c]
-                    ),
+            sw_speed = np.array(
+                [self.ini_data["data"]["speed"][-1]] * ini_c
+                + [
+                    self._anchor_sw_profile_to_ecliptic(data_l3c[i], "plasma_speed")
+                    for i in idx_nods_c
                 ]
             )
             cr_params["p-dens"] = np.array(
@@ -290,20 +303,74 @@ class SolarParamsHistory:
 
             # electron density in the ecliptic plane calculated from p-dens and alpha-abundance
             p_dens_ecl = np.array(
-                [data_l3c[i]["solar_wind_ecliptic"]["proton_density"] for i in idx_read_c]
+                [data_l3c[i]["solar_wind_ecliptic"]["proton_density"] for i in idx_nods_c]
             )
             a_abundance_ecl = np.array(
-                [data_l3c[i]["solar_wind_ecliptic"]["alpha_abundance"] for i in idx_read_c]
+                [data_l3c[i]["solar_wind_ecliptic"]["alpha_abundance"] for i in idx_nods_c]
             )
             e_dens_ecl = np.concatenate(
                 [
-                    [self.ini_data["data"]["e-dens"][-1]],
+                    [self.ini_data["data"]["e-dens"][-1]] * ini_c,
                     p_dens_ecl * (1 + 2 * a_abundance_ecl),
                 ]
             )
             cr_params["e-dens"] = np.interp(t_CR.jd, t_nods_c, e_dens_ecl)
 
         return cr_params, idx_read_b, idx_read_c
+
+    def _add_previous_node(self, idx_read, data_l3b, t_ini):
+        """
+        Adds the index of the previous L3bc to the indexes used for the interpolation, if it exists and its
+        mean time is later than the last record of the initial file (t_ini). Otherwise the last record of
+        the initial file is the previous interpolation node.
+
+        Parameters:
+        ------------
+        idx_read: list
+            indexes of the current and the next L3bc (fun.find_CR_idx)
+        data_l3b: list
+            L3b data products (mean times of the L3bc)
+        t_ini: float
+            time of the last record of the initial file [JD]
+
+        Output:
+        ------------
+        idx_nods: list
+            indexes of the L3bc that are interpolation nodes
+        """
+        idx_prev = idx_read[0] - 1
+        if idx_prev >= 0 and Time(data_l3b[idx_prev]["date"]).jd > t_ini:
+            return [idx_prev] + list(idx_read)
+        return list(idx_read)
+
+    def _anchor_sw_profile_to_ecliptic(self, l3c, param):
+        """
+        Solar wind profile from L3c with the equatorial bin replaced by the value measured in the ecliptic plane
+        (OMNI averaged over 1 CR, L3c 'solar_wind_ecliptic'). The neighbouring bins (+-10 deg) are linearly
+        interpolated between the new equatorial bin and the bins at +-20 deg.
+
+        Parameters:
+        ------------
+        l3c: dict
+            L3c data product (one CR)
+        param: str
+            'plasma_speed' or 'proton_density' (the same key in 'solar_wind_profile' and 'solar_wind_ecliptic')
+
+        Output:
+        ------------
+        profile: float 1D vector
+            anchored profile
+        """
+        lat = np.array(l3c["solar_wind_profile"]["lat_grid"])
+        profile = np.array(l3c["solar_wind_profile"][param], dtype=float)
+        Nmid = int(len(lat) / 2)  # idx of the middle bin (equator)
+        profile[Nmid] = l3c["solar_wind_ecliptic"][param]  # value in the ecliptic plane
+        for i in [Nmid - 1, Nmid + 1]:
+            j = 2 * i - Nmid  # bin at +-20 deg
+            profile[i] = profile[Nmid] + (profile[j] - profile[Nmid]) * (lat[i] - lat[Nmid]) / (
+                lat[j] - lat[Nmid]
+            )
+        return profile
 
     def generate_initial_history(self, fn_list):
         """

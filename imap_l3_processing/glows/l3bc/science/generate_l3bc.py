@@ -81,11 +81,16 @@ def generate_l3bc(dependencies: GlowsL3BCDependencies):
     solar_wind_Carr.sw_ecliptic["mean_alpha_abundance"] = sw_ecliptic.mean_alpha_abundance[
         idx_current_CR
     ]
-    # Solar wind parameters passed to the CarringtonIonizationRate structure for L3c processing
-    ion_rate_Carr.sw_ecliptic["mean_speed"] = sw_ecliptic.mean_speed[idx_current_CR]
-    ion_rate_Carr.sw_ecliptic["mean_proton_density"] = sw_ecliptic.mean_proton_density[
-        idx_current_CR
-    ]
+    solar_wind_Carr.sw_ecliptic["mean_speed_NCR"] = float(sw_ecliptic.mean_speed_NCR)
+    solar_wind_Carr.sw_ecliptic["mean_proton_density_NCR"] = float(
+        sw_ecliptic.mean_proton_density_NCR
+    )
+    solar_wind_Carr.sw_ecliptic["CR_NCR"] = [int(c) for c in sw_ecliptic.CR_NCR]
+    # Solar wind parameters passed to the CarringtonIonizationRate structure
+    # (anchoring to the ecliptic: means over the last invariant_average_Carr_number CRs, as for the invariant)
+    ion_rate_Carr.sw_ecliptic["mean_speed_NCR"] = sw_ecliptic.mean_speed_NCR
+    ion_rate_Carr.sw_ecliptic["mean_proton_density_NCR"] = sw_ecliptic.mean_proton_density_NCR
+    ion_rate_Carr.sw_ecliptic["CR_NCR"] = [int(c) for c in sw_ecliptic.CR_NCR]
     # Calculate averaged ionization rate profile and save it to the file
     ion_rate_Carr.calculate_photoion(dependencies.ancillary_files, dependencies.external_files)
 

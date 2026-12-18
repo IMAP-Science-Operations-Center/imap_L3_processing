@@ -217,3 +217,63 @@ glows_flags:
     Each bit corresponds to a specific potential concern. See release notes for details.
     Bit 2: Solar wind alpha/proton density ratio not available in OMNI data; used nominal value of 0.04
     Other bits are reserved.
+plasma_speed_ecliptic_NCR:
+  NAME: plasma_speed_ecliptic_NCR
+  DATA_TYPE: CDF_FLOAT
+  CATDESC: Multiple-CR averaged solar wind plasma speed in the ecliptic plane
+  DEPEND_0: epoch
+  VAR_TYPE: data
+  RECORD_VARYING: RV
+  DISPLAY_TYPE: time_series
+  FIELDNAM: Ecliptic Plasma Speed
+  FORMAT: F9.3
+  LABLAXIS: Ecliptic Plasma Speed
+  UNITS: km/s
+  VALIDMIN: 0
+  VALIDMAX: 10000.0
+  FILLVAL: -1.00E+31
+  SCALETYP: linear
+  SCALEMIN: 0
+  SCALEMAX: 1000.0
+  SI_CONVERSION: 1e3>m/s
+  VAR_NOTES: >-
+    Averaged over multiple Carrington rotations; see N_CR
+proton_density_ecliptic_NCR:
+  NAME: proton_density_ecliptic_NCR
+  DATA_TYPE: CDF_FLOAT
+  CATDESC: Multiple-CR averaged proton density in the ecliptic plane adjusted to 1 au
+  DEPEND_0: epoch
+  VAR_TYPE: data
+  RECORD_VARYING: RV
+  DISPLAY_TYPE: time_series
+  FIELDNAM: Ecliptic Proton Density
+  FORMAT: F12.3
+  LABLAXIS: Ecliptic Proton Density
+  UNITS: "#/cm^3"
+  VALIDMIN: 0
+  VALIDMAX: 1.0e+6
+  FILLVAL: -1.00E+31
+  SCALETYP: linear
+  SCALEMIN: 0
+  SCALEMAX: 10.0
+  SI_CONVERSION: 1e6>m^-3
+  VAR_NOTES: >-
+    Averaged over multiple Carrington rotations; see N_CR
+N_CR:
+  NAME: N_CR
+  DATA_TYPE: CDF_INT2
+  CATDESC: Number of Carrington rotations used for averaging
+  DEPEND_0: epoch
+  VAR_TYPE: support_data
+  RECORD_VARYING: RV
+  FIELDNAM: Carrington Rotation Count
+  FORMAT: I3
+  LABLAXIS: Carrington rotation count
+  UNITS: ' '
+  VALIDMIN: 1
+  VALIDMAX: 100
+  FILLVAL: -32768
+  SCALETYP: linear
+  VAR_NOTES: >-
+    plasma_speed_ecliptic_NCR and proton_density_ecliptic_NCR are averaged
+    over this many CRs.

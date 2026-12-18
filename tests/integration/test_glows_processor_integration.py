@@ -22,7 +22,7 @@ from imap_data_access import (
     ScienceInput,
 )
 from imap_data_access.file_validation import AncillaryFilePath, ScienceFilePath, Version
-from spacepy.pycdf import CDF
+from spacepy.pycdf import CDF, const
 
 import imap_l3_data_processor
 import tests
@@ -359,7 +359,7 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
             GLOWS_TEST_DATA / "imap_glows_uv-anisotropy-1CR_20251113_v002.json",
             GLOWS_TEST_DATA / "imap_glows_WawHelioIonMP_20251113_v007.json",
             GLOWS_TEST_DATA / "imap_glows_bad-days-list_20251113_v001.dat",
-            GLOWS_TEST_DATA / "imap_glows_pipeline-settings-l3bcde_20251113_v006.json",
+            GLOWS_TEST_DATA / "imap_glows_pipeline-settings-l3bcde_20251113_v007.json",
             GLOWS_TEST_DATA / "imap_glows_plasma-speed-2026d_20251113_v003.dat",
             GLOWS_TEST_DATA / "imap_glows_proton-density-2026d_20251113_v003.dat",
             GLOWS_TEST_DATA / "imap_glows_uv-anisotropy-2026d_20251113_v003.dat",
@@ -511,6 +511,36 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
                     file_path.construct_path().exists(),
                     msg=str(file_path.construct_path()),
                 )
+            with CDF(str(expected_files[0].construct_path())) as f:
+                np.testing.assert_array_equal(f["ecliptic_anchoring_method"][...], ["shift"])
+                np.testing.assert_array_almost_equal(
+                    f["proton_density_ecliptic_NCR"][...], [6.210123], decimal=3
+                )
+                self.assertEqual(const.CDF_FLOAT.value, f["proton_density_ecliptic_NCR"].type())
+                np.testing.assert_array_almost_equal(
+                    f["plasma_speed_ecliptic_NCR"][...], [483.19467], decimal=3
+                )
+                np.testing.assert_array_equal(f["N_CR"][...], [13])
+                self.assertEqual(const.CDF_INT2.value, f["N_CR"].type())
+                for variable in (
+                    "cx_rate_unanchored",
+                    "ph_rate_unanchored",
+                    "sum_rate_unanchored",
+                ):
+                    with self.subTest(variable=variable):
+                        self.assertEqual(const.CDF_FLOAT.value, f[variable].type())
+            with CDF(str(expected_files[2].construct_path())) as f:
+                np.testing.assert_array_almost_equal(
+                    f["proton_density_ecliptic_NCR"][...], [6.210123], decimal=3
+                )
+                self.assertEqual(const.CDF_FLOAT.value, f["proton_density_ecliptic_NCR"].type())
+                np.testing.assert_array_almost_equal(
+                    f["plasma_speed_ecliptic_NCR"][...], [483.19467], decimal=3
+                )
+                np.testing.assert_array_equal(f["N_CR"][...], [13])
+                self.assertEqual(const.CDF_INT2.value, f["N_CR"].type())
+            with CDF(str(expected_files[4].construct_path())) as f:
+                np.testing.assert_array_equal(f["ecliptic_bin"][...], "OMNI")
 
     @run_periodically(timedelta(days=14))
     @run_test_in_docker
@@ -540,7 +570,7 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
             GLOWS_TEST_DATA / "imap_glows_uv-anisotropy-1CR_20251113_v002.json",
             GLOWS_TEST_DATA / "imap_glows_WawHelioIonMP_20251113_v007.json",
             GLOWS_TEST_DATA / "imap_glows_bad-days-list_20251113_v001.dat",
-            GLOWS_TEST_DATA / "imap_glows_pipeline-settings-l3bcde_20251113_v006.json",
+            GLOWS_TEST_DATA / "imap_glows_pipeline-settings-l3bcde_20251113_v007.json",
             GLOWS_TEST_DATA / "imap_glows_plasma-speed-2026d_20251113_v003.dat",
             GLOWS_TEST_DATA / "imap_glows_proton-density-2026d_20251113_v003.dat",
             GLOWS_TEST_DATA / "imap_glows_uv-anisotropy-2026d_20251113_v003.dat",
@@ -684,7 +714,7 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
             GLOWS_TEST_DATA / "imap_glows_energy-grid-ultra_20251113_v001.dat",
             GLOWS_TEST_DATA / "imap_glows_lya-2026d_20251113_v003.dat",
             GLOWS_TEST_DATA / "imap_glows_photoion-2026d_20251113_v003.dat",
-            GLOWS_TEST_DATA / "imap_glows_pipeline-settings-l3bcde_20251113_v006.json",
+            GLOWS_TEST_DATA / "imap_glows_pipeline-settings-l3bcde_20251113_v007.json",
             GLOWS_TEST_DATA / "imap_glows_plasma-speed-2026d_20251113_v003.dat",
             GLOWS_TEST_DATA / "imap_glows_proton-density-2026d_20251113_v003.dat",
             GLOWS_TEST_DATA / "imap_glows_tess-ang-16_20251113_v001.dat",

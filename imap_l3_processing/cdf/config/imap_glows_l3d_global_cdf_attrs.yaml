@@ -6,3 +6,7 @@ imap_glows_l3d_solar-hist:
     - >-
       Major version 2: Add quality flag to indicate CRs beyond the last L3b CR,
       which are filled with copies of the last valid data.
+    - >-
+      Major version 3, Dec 18, 2026: Fix time interpolation of parameters.
+      In ecliptic plane, use average measured quantities rather than model output.
+      Add variable with source of equatorial plane values.

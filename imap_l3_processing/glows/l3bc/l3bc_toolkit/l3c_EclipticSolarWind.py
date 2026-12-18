@@ -36,11 +36,18 @@ class EclipticSolarWind:
         mean value of the proton density in the ecliptic plane for each CR [#/cm^3]
     alpha_abundance :  float 1D vector
         mean value of the alpha particle to proton ratio in the ecliptic plane for each CR [#/cm^3]
+    mean_speed_NCR : float
+        mean value of the solar wind speed in the ecliptic plane over the last invariant_average_Carr_number CRs [km/s]
+    mean_proton_density_NCR : float
+        mean value of the proton density in the ecliptic plane over the last invariant_average_Carr_number CRs [#/cm^3]
+    CR_NCR : int 1D vector
+        CRs used for mean_speed_NCR and mean_proton_density_NCR (the same as for the invariant)
 
     Methods
     -------
     calculate_invariant(self,ext_dependencies)
-        calculates latitudinal invariant as a long term average of the solar wind energy flux
+        calculates latitudinal invariant as a long term average of the solar wind energy flux,
+        and mean solar wind speed and proton density over the same CRs (mean_speed_NCR, mean_proton_density_NCR)
     _read_OMNI_data(self,ext_dependencies)
         reads solar wind parameters from OMNI2 database
     _read_SWAPI_data(self, ext_dependencies)
@@ -66,6 +73,9 @@ class EclipticSolarWind:
         self.mean_proton_density = None
         self.mean_alpha_abundance = None
         self.used_nominal_alpha_per_cr = None
+        self.mean_speed_NCR = None
+        self.mean_proton_density_NCR = None
+        self.CR_NCR = None
         self.invariant = None
 
     def calculate_invariant(self, ext_dependencies):
@@ -88,7 +98,7 @@ class EclipticSolarWind:
         # TODO: SWAPI if we have full 13 Carrington rotation periods of data
 
         # Read solar wind parameters (Carrington averaged parameters on common carrington number grid)
-        _grid_cr, plasma_speed, proton_dens, p_alpha = self.read_sw_ecliptic(ext_dependencies)
+        grid_cr, plasma_speed, proton_dens, p_alpha = self.read_sw_ecliptic(ext_dependencies)
 
         # Calculate solar wind energy flux for each CR
         sw_energy_flux = fun.calculate_sw_energy_flux(
@@ -99,6 +109,12 @@ class EclipticSolarWind:
             "invariant_average_Carr_number"
         ]  # number of Carringtons that we want to average over
         self.invariant = sw_energy_flux[-N_Carr:].mean()
+
+        # mean solar wind speed and proton density over the same CRs as the invariant
+        # (anchoring of the L3b profile to the ecliptic)
+        self.mean_speed_NCR = plasma_speed[-N_Carr:].mean()
+        self.mean_proton_density_NCR = proton_dens[-N_Carr:].mean()
+        self.CR_NCR = grid_cr[-N_Carr:]
 
     def _read_OMNI_data(self, ext_dependencies):
         """

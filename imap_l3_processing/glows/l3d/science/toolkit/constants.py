@@ -5,7 +5,7 @@ Constants used in the pipeline
 
 import astropy.units as u
 
-VERSION = "3.3"  # version of ground processing software
+VERSION = "5.0"  # version of ground processing software
 
 # dictionary with names of ancillary input files expected from IMAP/GLOWS Instrument Team
 ANC_INPUT_FROM_INSTRUMENT_TEAM = {

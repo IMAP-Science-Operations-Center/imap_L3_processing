@@ -9,3 +9,8 @@ imap_glows_l3b_ion-rate-profile:
       Add new `mean_time` variable.
       Remove `lat_grid_delta` to support plotting.
       Pad `used_l3a` to 50 entries.
+    - >-
+      Major version 3, Dec 18, 2026: Update normalization of ionization rate to rate in ecliptic plane.
+      Average ionization rates over several CRs.
+      Update cross-calibration with SWAN.
+      Add variables with long-term average ecliptic plane parameters and pre-normalization ionization rates.

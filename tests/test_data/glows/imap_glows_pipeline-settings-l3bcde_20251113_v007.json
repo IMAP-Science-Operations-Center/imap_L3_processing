@@ -1,7 +1,7 @@
 {
   "description": "Settings for L3bcd ground-processing pipeline for IMAP/GLOWS instrument",
-  "version": "0.6",
-  "date_of_creation_yyyymmdd": "20260514",
+  "version": "0.7",
+  "date_of_creation_yyyymmdd": "20261130",
   "ion_rate_grid": [
     -90,
     -80,
@@ -45,7 +45,7 @@
     90
   ],
   "swan_scaling_factor": [
-    0.75,
+    0.68,
     0
   ],
   "lcrv_approximation_method": "LinearRegression",
@@ -974,5 +974,6 @@
     "tess-xyz-8": "tessXYZ8.dat",
     "tess-ang-16": "tessAng16.dat",
     "ionization-files": "ionization.files.dat"
-  }
+  },
+  "ecliptic_anchoring_method": "shift"
 }

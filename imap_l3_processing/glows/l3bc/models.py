@@ -166,6 +166,13 @@ class GlowsL3BIonizationRate(DataProduct):
     uv_anisotropy_flag: np.ndarray[int]
     used_l3a: np.ndarray[str]
     glows_flags: np.ndarray[int]
+    ecliptic_anchoring_method: np.ndarray[str]
+    plasma_speed_ecliptic_NCR: np.ndarray[float]
+    proton_density_ecliptic_NCR: np.ndarray[float]
+    N_CR: np.ndarray[int]
+    cx_rate_unanchored: np.ndarray[float]
+    ph_rate_unanchored: np.ndarray[float]
+    sum_rate_unanchored: np.ndarray[float]
 
     def to_data_product_variables(self) -> list[DataProductVariable]:
         return [
@@ -185,6 +192,13 @@ class GlowsL3BIonizationRate(DataProduct):
             DataProductVariable("uv_anisotropy_flag", self.uv_anisotropy_flag),
             DataProductVariable("used_l3a", self.used_l3a),
             DataProductVariable("glows_flags", self.glows_flags),
+            DataProductVariable("ecliptic_anchoring_method", self.ecliptic_anchoring_method),
+            DataProductVariable("plasma_speed_ecliptic_NCR", self.plasma_speed_ecliptic_NCR),
+            DataProductVariable("proton_density_ecliptic_NCR", self.proton_density_ecliptic_NCR),
+            DataProductVariable("N_CR", self.N_CR),
+            DataProductVariable("cx_rate_unanchored", self.cx_rate_unanchored),
+            DataProductVariable("ph_rate_unanchored", self.ph_rate_unanchored),
+            DataProductVariable("sum_rate_unanchored", self.sum_rate_unanchored),
         ]
 
     @classmethod
@@ -231,6 +245,19 @@ class GlowsL3BIonizationRate(DataProduct):
             uv_anisotropy_flag=np.array([model["uv_anisotropy_flag"]]),
             used_l3a=np.array([l3a_file_names]),
             glows_flags=np.array([model["glows_flags"]], dtype=np.uint16),
+            ecliptic_anchoring_method=np.array([model["header"]["ecliptic_anchoring"]["method"]]),
+            plasma_speed_ecliptic_NCR=np.array(
+                [model["header"]["ecliptic_anchoring"]["mean_speed_NCR"]]
+            ),
+            proton_density_ecliptic_NCR=np.array(
+                [model["header"]["ecliptic_anchoring"]["mean_proton_density_NCR"]]
+            ),
+            N_CR=np.array([model["header"]["ecliptic_anchoring"]["N_CR"]]),
+            cx_rate_unanchored=np.array([model["header"]["ecliptic_anchoring"]["cx_rate0"]]),
+            ph_rate_unanchored=np.array([model["header"]["ecliptic_anchoring"]["ph_rate0"]]),
+            sum_rate_unanchored=np.array(
+                [model["header"]["ecliptic_anchoring"]["ion_rate_lcrv0"]]
+            ),
         )
 
 
@@ -255,6 +282,9 @@ class GlowsL3CSolarWind(DataProduct):
     plasma_speed_profile: np.ndarray[float]
     proton_density_profile: np.ndarray[float]
     glows_flags: np.ndarray[int]
+    plasma_speed_ecliptic_NCR: np.ndarray[float]
+    proton_density_ecliptic_NCR: np.ndarray[float]
+    N_CR: np.ndarray[int]
 
     def to_data_product_variables(self) -> list[DataProductVariable]:
         return [
@@ -304,6 +334,9 @@ class GlowsL3CSolarWind(DataProduct):
                 cdf_data_type=pycdf.const.CDF_FLOAT,
             ),
             DataProductVariable("glows_flags", self.glows_flags),
+            DataProductVariable("plasma_speed_ecliptic_NCR", self.plasma_speed_ecliptic_NCR),
+            DataProductVariable("proton_density_ecliptic_NCR", self.proton_density_ecliptic_NCR),
+            DataProductVariable("N_CR", self.N_CR),
         ]
 
     @classmethod
@@ -331,6 +364,11 @@ class GlowsL3CSolarWind(DataProduct):
             plasma_speed_ecliptic=np.array([model["solar_wind_ecliptic"]["plasma_speed"]]),
             proton_density_ecliptic=np.array([model["solar_wind_ecliptic"]["proton_density"]]),
             alpha_abundance_ecliptic=np.array([model["solar_wind_ecliptic"]["alpha_abundance"]]),
+            plasma_speed_ecliptic_NCR=np.array([model["solar_wind_ecliptic"]["plasma_speed_NCR"]]),
+            proton_density_ecliptic_NCR=np.array(
+                [model["solar_wind_ecliptic"]["proton_density_NCR"]]
+            ),
+            N_CR=np.array([model["solar_wind_ecliptic"]["CR_N"]]),
             plasma_speed_profile=np.array([model["solar_wind_profile"]["plasma_speed"]]),
             proton_density_profile=np.array([model["solar_wind_profile"]["proton_density"]]),
             glows_flags=np.array([model["glows_flags"]], dtype=np.uint16),
