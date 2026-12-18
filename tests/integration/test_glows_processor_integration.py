@@ -22,7 +22,7 @@ from imap_data_access import (
     ScienceInput,
 )
 from imap_data_access.file_validation import AncillaryFilePath, ScienceFilePath, Version
-from spacepy.pycdf import CDF
+from spacepy.pycdf import CDF, const
 
 import imap_l3_data_processor
 import tests
@@ -516,10 +516,22 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
                 np.testing.assert_array_almost_equal(
                     f["proton_density_ecliptic_NCR"][...], [6.210123], decimal=3
                 )
+                self.assertEqual(const.CDF_FLOAT.value, f["proton_density_ecliptic_NCR"].type())
                 np.testing.assert_array_almost_equal(
                     f["plasma_speed_ecliptic_NCR"][...], [483.19467], decimal=3
                 )
                 np.testing.assert_array_equal(f["N_CR"][...], [13])
+                self.assertEqual(const.CDF_INT2.value, f["N_CR"].type())
+            with CDF(str(expected_files[2].construct_path())) as f:
+                np.testing.assert_array_almost_equal(
+                    f["proton_density_ecliptic_NCR"][...], [6.210123], decimal=3
+                )
+                self.assertEqual(const.CDF_FLOAT.value, f["proton_density_ecliptic_NCR"].type())
+                np.testing.assert_array_almost_equal(
+                    f["plasma_speed_ecliptic_NCR"][...], [483.19467], decimal=3
+                )
+                np.testing.assert_array_equal(f["N_CR"][...], [13])
+                self.assertEqual(const.CDF_INT2.value, f["N_CR"].type())
 
     @run_periodically(timedelta(days=14))
     @run_test_in_docker

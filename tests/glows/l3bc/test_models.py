@@ -366,6 +366,9 @@ class TestModels(CdfModelTestCase):
             plasma_speed_profile=sentinel.plasma_speed_profile,
             proton_density_profile=sentinel.proton_density_profile,
             glows_flags=sentinel.glows_flags,
+            plasma_speed_ecliptic_NCR=sentinel.plasma_speed_ecliptic_NCR,
+            proton_density_ecliptic_NCR=sentinel.proton_density_ecliptic_NCR,
+            N_CR=sentinel.N_CR,
         )
 
         variables = data.to_data_product_variables()
@@ -437,6 +440,21 @@ class TestModels(CdfModelTestCase):
             expected_data_type=pycdf.const.CDF_FLOAT,
         )
         self.assert_variable_attributes(next(variables), sentinel.glows_flags, "glows_flags")
+        self.assert_variable_attributes(
+            next(variables),
+            sentinel.plasma_speed_ecliptic_NCR,
+            "plasma_speed_ecliptic_NCR",
+        )
+        self.assert_variable_attributes(
+            next(variables),
+            sentinel.proton_density_ecliptic_NCR,
+            "proton_density_ecliptic_NCR",
+        )
+        self.assert_variable_attributes(
+            next(variables),
+            sentinel.N_CR,
+            "N_CR",
+        )
 
         self.assertIsNone(next(variables, None))
 
@@ -506,6 +524,18 @@ class TestModels(CdfModelTestCase):
         self.assertEqual(
             [model["solar_wind_ecliptic"]["alpha_abundance"]],
             result.alpha_abundance_ecliptic,
+        )
+        np.testing.assert_equal(
+            [model["solar_wind_ecliptic"]["proton_density_NCR"]],
+            result.proton_density_ecliptic_NCR,
+        )
+        np.testing.assert_equal(
+            [model["solar_wind_ecliptic"]["plasma_speed_NCR"]],
+            result.plasma_speed_ecliptic_NCR,
+        )
+        np.testing.assert_equal(
+            [model["solar_wind_ecliptic"]["CR_N"]],
+            result.N_CR,
         )
         np.testing.assert_equal([model["glows_flags"]], result.glows_flags)
 
