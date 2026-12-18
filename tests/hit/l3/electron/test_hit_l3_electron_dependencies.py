@@ -35,7 +35,7 @@ class TestHitL3ElectronDependencies(unittest.TestCase):
             f"imap_hit_l1b_{HIT_L1B_STANDARD_RATES_DESCRIPTOR}_20260601_v001.cdf"
         )
         intensity_factors = AncillaryFilePath(
-            f"imap_hit_{HIT_ELECTRON_INTENSITY_FACTORS_DESCRIPTOR}_20260513_v001.csv"
+            f"imap_hit_{HIT_ELECTRON_INTENSITY_FACTORS_DESCRIPTOR}_20260513_v002.csv"
         )
         input_collection = ProcessingInputCollection()
         input_collection.add(
@@ -78,7 +78,7 @@ class TestHitL3ElectronDependencies(unittest.TestCase):
             (
                 HIT_L1B_STANDARD_RATES_DESCRIPTOR,
                 AncillaryInput(
-                    f"imap_hit_{HIT_ELECTRON_INTENSITY_FACTORS_DESCRIPTOR}_20260513_v001.csv"
+                    f"imap_hit_{HIT_ELECTRON_INTENSITY_FACTORS_DESCRIPTOR}_20260513_v002.csv"
                 ),
             ),
             (

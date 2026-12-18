@@ -18,6 +18,8 @@ class ElectronIntensities:
     b_side: np.ndarray
     b_side_delta_plus: np.ndarray
     b_side_delta_minus: np.ndarray
+    a_side_raw: np.ndarray
+    b_side_raw: np.ndarray
 
 
 def calculate_electron_intensities(
@@ -31,11 +33,15 @@ def calculate_electron_intensities(
             f"Expected {IALIRT_RATE_COUNT} I-ALiRT rates per epoch, got {rates.shape[1]}"
         )
     per_bin_divisor = SECONDS_PER_L1B_FRAME * factors.delta_e_mev * factors.geometry_factor_cm2_sr
+    a_idx = factors.a_side_rate_indices
+    b_idx = factors.b_side_rate_indices
     return ElectronIntensities(
-        a_side=(rates[:, factors.a_side_rate_indices] - factors.background) / per_bin_divisor,
-        a_side_delta_plus=rates_delta_plus[:, factors.a_side_rate_indices] / per_bin_divisor,
-        a_side_delta_minus=rates_delta_minus[:, factors.a_side_rate_indices] / per_bin_divisor,
-        b_side=(rates[:, factors.b_side_rate_indices] - factors.background) / per_bin_divisor,
-        b_side_delta_plus=rates_delta_plus[:, factors.b_side_rate_indices] / per_bin_divisor,
-        b_side_delta_minus=rates_delta_minus[:, factors.b_side_rate_indices] / per_bin_divisor,
+        a_side=(rates[:, a_idx] - factors.a_side_background) / per_bin_divisor,
+        a_side_delta_plus=rates_delta_plus[:, a_idx] / per_bin_divisor,
+        a_side_delta_minus=rates_delta_minus[:, a_idx] / per_bin_divisor,
+        b_side=(rates[:, b_idx] - factors.b_side_background) / per_bin_divisor,
+        b_side_delta_plus=rates_delta_plus[:, b_idx] / per_bin_divisor,
+        b_side_delta_minus=rates_delta_minus[:, b_idx] / per_bin_divisor,
+        a_side_raw=rates[:, a_idx] / per_bin_divisor,
+        b_side_raw=rates[:, b_idx] / per_bin_divisor,
     )
