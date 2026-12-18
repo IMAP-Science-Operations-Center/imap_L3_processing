@@ -262,13 +262,13 @@ proton_density_ecliptic_NCR:
 N_CR:
   NAME: N_CR
   DATA_TYPE: CDF_INT2
-  CATDESC: Number of Carrington rotations used for averageing
+  CATDESC: Number of Carrington rotations used for averaging
   DEPEND_0: epoch
   VAR_TYPE: support_data
   RECORD_VARYING: RV
-  FIELDNAM: Carrington Rotation
+  FIELDNAM: Carrington Rotation Count
   FORMAT: I3
-  LABLAXIS: Carrington rotation
+  LABLAXIS: Carrington rotation count
   UNITS: ' '
   VALIDMIN: 1
   VALIDMAX: 100
