@@ -17,6 +17,15 @@
          }
       },
       "external_dependeciens": "external_dependencies/f107_fluxtable.txt",
+      "ecliptic_anchoring": {
+         "method": "shift",
+         "N_CR": 13,
+         "mean_speed_NCR": 362.96065281451513,
+         "mean_proton_density_NCR": 5.978831660803909,
+         "cx_rate0": 4.0384215532004254e-07,
+         "ph_rate0": 1.0333731121054695e-07,
+         "ion_rate_lcrv0": 5.283749725314383e-07
+      },
       "l3a_input_files_name": [
          "data_l3a/imap_glows_l3a_20100101000000_orbX_modX_p_v00.json",
          "data_l3a/imap_glows_l3a_20100102000000_orbX_modX_p_v00.json",

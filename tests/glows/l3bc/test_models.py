@@ -192,32 +192,39 @@ class TestModels(CdfModelTestCase):
             uv_anisotropy_flag=sentinel.uv_anisotropy_flag,
             used_l3a=sentinel.used_l3a,
             glows_flags=sentinel.glows_flags,
+            ecliptic_anchoring_method=sentinel.ecliptic_anchoring_method,
+            plasma_speed_ecliptic_NCR=sentinel.plasma_speed_ecliptic_NCR,
+            proton_density_ecliptic_NCR=sentinel.proton_density_ecliptic_NCR,
+            N_CR=sentinel.N_CR,
         )
 
         variables = data.to_data_product_variables()
 
         variables = iter(variables)
-        self.assert_variable_attributes(next(variables), sentinel.epoch, "epoch")
-        self.assert_variable_attributes(next(variables), sentinel.epoch_delta, "epoch_delta")
-        self.assert_variable_attributes(next(variables), sentinel.mean_time, "mean_time")
-        self.assert_variable_attributes(next(variables), sentinel.cr, "cr")
-        self.assert_variable_attributes(
-            next(variables), sentinel.uv_anisotropy_factor, "uv_anisotropy_factor"
-        )
-        self.assert_variable_attributes(next(variables), sentinel.lat_grid, "lat_grid")
-        self.assert_variable_attributes(next(variables), sentinel.sum_rate, "sum_rate")
-        self.assert_variable_attributes(next(variables), sentinel.ph_rate, "ph_rate")
-        self.assert_variable_attributes(next(variables), sentinel.cx_rate, "cx_rate")
-        self.assert_variable_attributes(next(variables), sentinel.sum_uncert, "sum_uncert")
-        self.assert_variable_attributes(next(variables), sentinel.ph_uncert, "ph_uncert")
-        self.assert_variable_attributes(next(variables), sentinel.cx_uncert, "cx_uncert")
-        self.assert_variable_attributes(next(variables), sentinel.lat_grid_label, "lat_grid_label")
-        self.assert_variable_attributes(
-            next(variables), sentinel.uv_anisotropy_flag, "uv_anisotropy_flag"
-        )
-        self.assert_variable_attributes(next(variables), sentinel.used_l3a, "used_l3a")
-        self.assert_variable_attributes(next(variables), sentinel.glows_flags, "glows_flags")
-
+        for key in (
+            "epoch",
+            "epoch_delta",
+            "mean_time",
+            "cr",
+            "uv_anisotropy_factor",
+            "lat_grid",
+            "sum_rate",
+            "ph_rate",
+            "cx_rate",
+            "sum_uncert",
+            "ph_uncert",
+            "cx_uncert",
+            "lat_grid_label",
+            "uv_anisotropy_flag",
+            "used_l3a",
+            "glows_flags",
+            "ecliptic_anchoring_method",
+            "plasma_speed_ecliptic_NCR",
+            "proton_density_ecliptic_NCR",
+            "N_CR",
+        ):
+            with self.subTest(key=key):
+                self.assert_variable_attributes(next(variables), getattr(sentinel, key), key)
         self.assertIsNone(next(variables, None))
 
     def test_l3b_from_instrument_team_dictionary(self):
@@ -327,6 +334,22 @@ class TestModels(CdfModelTestCase):
         self.assertEqual((1, 50), result.used_l3a.shape)
         np.testing.assert_array_equal(result.used_l3a[0, 3:], "")
         np.testing.assert_equal([instrument_team_l3b_dict["glows_flags"]], result.glows_flags)
+        np.testing.assert_equal(
+            [instrument_team_l3b_dict["header"]["ecliptic_anchoring"]["method"]],
+            result.ecliptic_anchoring_method,
+        )
+        np.testing.assert_equal(
+            [instrument_team_l3b_dict["header"]["ecliptic_anchoring"]["mean_proton_density_NCR"]],
+            result.proton_density_ecliptic_NCR,
+        )
+        np.testing.assert_equal(
+            [instrument_team_l3b_dict["header"]["ecliptic_anchoring"]["mean_speed_NCR"]],
+            result.plasma_speed_ecliptic_NCR,
+        )
+        np.testing.assert_equal(
+            [instrument_team_l3b_dict["header"]["ecliptic_anchoring"]["N_CR"]],
+            result.N_CR,
+        )
 
     def test_l3c_to_data_product_variables(self):
         data = GlowsL3CSolarWind(

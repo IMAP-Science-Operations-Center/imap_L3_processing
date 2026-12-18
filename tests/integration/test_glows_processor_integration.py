@@ -511,6 +511,15 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
                     file_path.construct_path().exists(),
                     msg=str(file_path.construct_path()),
                 )
+            with CDF(str(expected_files[0].construct_path())) as f:
+                np.testing.assert_array_equal(f["ecliptic_anchoring_method"][...], ["shift"])
+                np.testing.assert_array_almost_equal(
+                    f["proton_density_ecliptic_NCR"][...], [6.210123], decimal=3
+                )
+                np.testing.assert_array_almost_equal(
+                    f["plasma_speed_ecliptic_NCR"][...], [483.19467], decimal=3
+                )
+                np.testing.assert_array_equal(f["N_CR"][...], [13])
 
     @run_periodically(timedelta(days=14))
     @run_test_in_docker
