@@ -24,10 +24,12 @@ def create_glows_l3c_json_file_from_cdf(cdf_file_path: Path):
         json_dict = {
             "header": {"filename": cdf_file_path.name},
             "solar_wind_profile": {
+                "lat_grid": read_numeric_variable(cdf["lat_grid"]).tolist(),
                 "proton_density": read_numeric_variable(cdf["proton_density_profile"])[0].tolist(),
                 "plasma_speed": read_numeric_variable(cdf["plasma_speed_profile"])[0].tolist(),
             },
             "solar_wind_ecliptic": {
+                "plasma_speed": float(read_numeric_variable(cdf["plasma_speed_ecliptic"])[0]),
                 "proton_density": float(read_numeric_variable(cdf["proton_density_ecliptic"])[0]),
                 "alpha_abundance": float(
                     read_numeric_variable(cdf["alpha_abundance_ecliptic"])[0]

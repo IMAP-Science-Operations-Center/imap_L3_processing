@@ -51,6 +51,12 @@ class CarringtonSolarWind:
             mean value of the proton density in the ecliptic plane [#/cm^3]
         mean_alpha_abundance : float
             mean value of the alpha particle to proton ratio in the ecliptic plane [#/cm^3]
+        mean_speed_NCR : float
+            mean value of the solar wind speed in the ecliptic plane over the last invariant_average_Carr_number CRs [km/s]
+        mean_proton_density_NCR : float
+            mean value of the proton density in the ecliptic plane over the last invariant_average_Carr_number CRs [#/cm^3]
+        CR_NCR : list of int
+            CRs used for mean_speed_NCR and mean_proton_density_NCR (the same as for the invariant)
         invariant : float
             solar wind energy flux (it is used as a latitudnial invariant)
     sw_profile : dict
@@ -100,6 +106,9 @@ class CarringtonSolarWind:
         self.sw_ecliptic["mean_speed"] = None
         self.sw_ecliptic["mean_proton_density"] = None
         self.sw_ecliptic["mean_alpha_abundance"] = None
+        self.sw_ecliptic["mean_speed_NCR"] = None
+        self.sw_ecliptic["mean_proton_density_NCR"] = None
+        self.sw_ecliptic["CR_NCR"] = None
         self.sw_ecliptic["invariant"] = None
 
         self.sw_profile = {}
@@ -187,6 +196,12 @@ class CarringtonSolarWind:
         output["solar_wind_ecliptic"]["plasma_speed"] = self.sw_ecliptic["mean_speed"]
         output["solar_wind_ecliptic"]["proton_density"] = self.sw_ecliptic["mean_proton_density"]
         output["solar_wind_ecliptic"]["alpha_abundance"] = self.sw_ecliptic["mean_alpha_abundance"]
+        output["solar_wind_ecliptic"]["plasma_speed_NCR"] = self.sw_ecliptic["mean_speed_NCR"]
+        output["solar_wind_ecliptic"]["proton_density_NCR"] = self.sw_ecliptic[
+            "mean_proton_density_NCR"
+        ]
+        # number of CRs of the *_NCR averages
+        output["solar_wind_ecliptic"]["CR_N"] = len(self.sw_ecliptic["CR_NCR"])
         output["solar_wind_profile"] = {}
         output["solar_wind_profile"]["lat_grid"] = self.sw_profile["grid"]
         output["solar_wind_profile"]["plasma_speed"] = self.sw_profile["plasma_speed"].tolist()
@@ -214,6 +229,12 @@ class CarringtonSolarWind:
         output["solar_wind_ecliptic"]["plasma_speed"] = self.sw_ecliptic["mean_speed"]
         output["solar_wind_ecliptic"]["proton_density"] = self.sw_ecliptic["mean_proton_density"]
         output["solar_wind_ecliptic"]["alpha_abundance"] = self.sw_ecliptic["mean_alpha_abundance"]
+        output["solar_wind_ecliptic"]["plasma_speed_NCR"] = self.sw_ecliptic["mean_speed_NCR"]
+        output["solar_wind_ecliptic"]["proton_density_NCR"] = self.sw_ecliptic[
+            "mean_proton_density_NCR"
+        ]
+        # number of CRs of the *_NCR averages
+        output["solar_wind_ecliptic"]["CR_N"] = len(self.sw_ecliptic["CR_NCR"])
         output["solar_wind_profile"] = {}
         output["solar_wind_profile"]["lat_grid"] = self.sw_profile["grid"]
         output["solar_wind_profile"]["plasma_speed"] = self.sw_profile["plasma_speed"].tolist()

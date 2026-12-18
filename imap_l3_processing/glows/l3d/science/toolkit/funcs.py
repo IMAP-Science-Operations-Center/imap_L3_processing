@@ -554,6 +554,7 @@ def scale_density(date, dens):
     Scaling density measurements that are taken at different distance than 1au.
     We need solar wind parameters ajusted to 1au.
     Proton density decreases as 1/r^2
+    The distance of the observation is the Sun-Earth distance (v5, as in WawHelioIon).
 
     Parameters:
     --------------
@@ -566,8 +567,13 @@ def scale_density(date, dens):
     # Sun-Earth distance at given moment
     d_sun = get_sun(date).distance
 
-    # Sun-L1 distance
-    r_obs = d_sun * (1 - (const.M_earth / (3 * const.M_sun)) ** (1.0 / 3))
+    # v5: density scaled with the Sun-Earth distance (not the Sun-L1 distance) to be consistent with
+    # WawHelioIon (readOMNI2.nb, omni2DensMonthly/CarrHalves: n*r_Earth^2). OMNI2 plasma data are
+    # time-shifted from L1 to Earth, but the density is not rescaled for the distance
+    # (https://omniweb.gsfc.nasa.gov/html/ow_data.html#norm_pla). The Sun-Earth distance gives the density
+    # at 1 au higher by the factor (r_Earth/r_L1)^2 = 1.0203 than the Sun-L1 scaling used up to v4:
+    # r_obs = d_sun * (1 - (const.M_earth / (3 * const.M_sun)) ** (1.0 / 3))  # Sun-L1 distance (up to v4)
+    r_obs = d_sun
 
     # density ajustment
     dens_1au = dens * (r_obs / u.au) ** 2
