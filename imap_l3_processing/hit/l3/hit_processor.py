@@ -105,6 +105,8 @@ class HitProcessor(Processor):
             b_side=intensities.b_side,
             b_side_delta_plus=intensities.b_side_delta_plus,
             b_side_delta_minus=intensities.b_side_delta_minus,
+            a_side_raw=intensities.a_side_raw,
+            b_side_raw=intensities.b_side_raw,
             hit_flags=np.full(
                 len(dependencies.ialirt_rates.epoch), HitL3Flags.NONE, dtype=np.uint16
             ),

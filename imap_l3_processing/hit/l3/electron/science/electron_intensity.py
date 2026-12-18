@@ -18,6 +18,8 @@ class ElectronIntensities:
     b_side: np.ndarray
     b_side_delta_plus: np.ndarray
     b_side_delta_minus: np.ndarray
+    a_side_raw: np.ndarray
+    b_side_raw: np.ndarray
 
 
 def calculate_electron_intensities(
@@ -40,4 +42,6 @@ def calculate_electron_intensities(
         b_side=(rates[:, b_idx] - factors.b_side_background) / per_bin_divisor,
         b_side_delta_plus=rates_delta_plus[:, b_idx] / per_bin_divisor,
         b_side_delta_minus=rates_delta_minus[:, b_idx] / per_bin_divisor,
+        a_side_raw=rates[:, a_idx] / per_bin_divisor,
+        b_side_raw=rates[:, b_idx] / per_bin_divisor,
     )

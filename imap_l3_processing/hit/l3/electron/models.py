@@ -50,6 +50,8 @@ class HitElectronDataProduct(DataProduct):
     b_side: np.ndarray
     b_side_delta_plus: np.ndarray
     b_side_delta_minus: np.ndarray
+    a_side_raw: np.ndarray
+    b_side_raw: np.ndarray
     hit_flags: np.ndarray
 
     def to_data_product_variables(self) -> list[DataProductVariable]:
@@ -66,5 +68,7 @@ class HitElectronDataProduct(DataProduct):
             DataProductVariable("electron_intensity_b_side", self.b_side),
             DataProductVariable("electron_intensity_b_side_delta_plus", self.b_side_delta_plus),
             DataProductVariable("electron_intensity_b_side_delta_minus", self.b_side_delta_minus),
+            DataProductVariable("electron_intensity_raw_a_side", self.a_side_raw),
+            DataProductVariable("electron_intensity_raw_b_side", self.b_side_raw),
             DataProductVariable("hit_flags", self.hit_flags),
         ]
