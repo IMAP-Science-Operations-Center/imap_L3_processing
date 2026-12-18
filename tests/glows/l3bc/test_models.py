@@ -196,6 +196,9 @@ class TestModels(CdfModelTestCase):
             plasma_speed_ecliptic_NCR=sentinel.plasma_speed_ecliptic_NCR,
             proton_density_ecliptic_NCR=sentinel.proton_density_ecliptic_NCR,
             N_CR=sentinel.N_CR,
+            cx_rate_unanchored=sentinel.cx_rate_unanchored,
+            ph_rate_unanchored=sentinel.ph_rate_unanchored,
+            sum_rate_unanchored=sentinel.sum_rate_unanchored,
         )
 
         variables = data.to_data_product_variables()
@@ -222,6 +225,9 @@ class TestModels(CdfModelTestCase):
             "plasma_speed_ecliptic_NCR",
             "proton_density_ecliptic_NCR",
             "N_CR",
+            "cx_rate_unanchored",
+            "ph_rate_unanchored",
+            "sum_rate_unanchored",
         ):
             with self.subTest(key=key):
                 self.assert_variable_attributes(next(variables), getattr(sentinel, key), key)

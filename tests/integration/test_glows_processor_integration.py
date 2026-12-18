@@ -522,6 +522,13 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
                 )
                 np.testing.assert_array_equal(f["N_CR"][...], [13])
                 self.assertEqual(const.CDF_INT2.value, f["N_CR"].type())
+                for variable in (
+                    "cx_rate_unanchored",
+                    "ph_rate_unanchored",
+                    "sum_rate_unanchored",
+                ):
+                    with self.subTest(variable=variable):
+                        self.assertEqual(const.CDF_FLOAT.value, f[variable].type())
             with CDF(str(expected_files[2].construct_path())) as f:
                 np.testing.assert_array_almost_equal(
                     f["proton_density_ecliptic_NCR"][...], [6.210123], decimal=3

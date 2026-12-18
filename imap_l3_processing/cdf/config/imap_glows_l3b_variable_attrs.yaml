@@ -368,3 +368,57 @@ N_CR:
   VAR_NOTES: >-
     plasma_speed_ecliptic_NCR and proton_density_ecliptic_NCR are averaged
     over this many CRs.
+cx_rate_unanchored:
+  NAME: cx_rate_unanchored
+  DATA_TYPE: CDF_FLOAT
+  CATDESC: Ecliptic charge exchange rate before anchoring to data
+  DEPEND_0: epoch
+  VAR_TYPE: data
+  RECORD_VARYING: RV
+  DISPLAY_TYPE: time_series
+  FIELDNAM: Ecliptic charge exchange rate
+  FORMAT: F9.3
+  LABLAXIS: Charge exchange rate
+  UNITS: 1/s
+  VALIDMIN: 0
+  VALIDMAX: 1.0
+  FILLVAL: -1.00E+31
+  SCALETYP: linear
+  SCALEMIN: 0
+  SCALEMAX: 1.0e-6
+ph_rate_unanchored:
+  NAME: ph_rate_unanchored
+  DATA_TYPE: CDF_FLOAT
+  CATDESC: Ecliptic photionization rate before anchoring to data
+  DEPEND_0: epoch
+  VAR_TYPE: data
+  RECORD_VARYING: RV
+  DISPLAY_TYPE: time_series
+  FIELDNAM: Ecliptic photoionization rate
+  FORMAT: F9.3
+  LABLAXIS: Photoionization rate
+  UNITS: 1/s
+  VALIDMIN: 0
+  VALIDMAX: 1.0
+  FILLVAL: -1.00E+31
+  SCALETYP: linear
+  SCALEMIN: 0
+  SCALEMAX: 1.0e-6
+sum_rate_unanchored:
+  NAME: sum_rate_unanchored
+  DATA_TYPE: CDF_FLOAT
+  CATDESC: Ecliptic total ionization rate before anchoring to data
+  DEPEND_0: epoch
+  VAR_TYPE: data
+  RECORD_VARYING: RV
+  DISPLAY_TYPE: time_series
+  FIELDNAM: Ecliptic ionization rate
+  FORMAT: F9.3
+  LABLAXIS: Ionization rate
+  UNITS: 1/s
+  VALIDMIN: 0
+  VALIDMAX: 1.0
+  FILLVAL: -1.00E+31
+  SCALETYP: linear
+  SCALEMIN: 0
+  SCALEMAX: 1.0e-6
