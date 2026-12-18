@@ -84,12 +84,14 @@ class TestElectronIntensity(unittest.TestCase):
         np.testing.assert_allclose(
             result.b_side, ((600.0 - b_side_background) / per_bin_divisor).reshape(1, 6)
         )
+        np.testing.assert_allclose(result.a_side_raw, expected_uncertainty)
+        np.testing.assert_allclose(result.b_side_raw, expected_uncertainty)
         np.testing.assert_allclose(result.a_side_delta_plus, expected_uncertainty)
         np.testing.assert_allclose(result.a_side_delta_minus, expected_uncertainty)
         np.testing.assert_allclose(result.b_side_delta_plus, expected_uncertainty)
         np.testing.assert_allclose(result.b_side_delta_minus, expected_uncertainty)
 
-    def test_keeps_negative_intensity_below_background_and_keeps_rate_uncertainties(
+    def test_keeps_negative_intensity_below_background_and_reports_raw_intensity(
         self,
     ) -> None:
         factors = ElectronIntensityFactors(
@@ -128,6 +130,22 @@ class TestElectronIntensity(unittest.TestCase):
         np.testing.assert_allclose(result.b_side, expected_b_side, equal_nan=True)
         np.testing.assert_array_equal(np.argwhere(np.isnan(result.a_side)), [[1, 5]])
         np.testing.assert_array_equal(np.argwhere(np.isnan(result.b_side)), [[1, 4]])
+        expected_a_side_raw = np.array(
+            [
+                [0.5, 1.0, 3.0, 0.5, 1.5, 0.0],
+                [1.0, 2.0, 1.0, 1.5, 0.5, np.nan],
+            ]
+        )
+        expected_b_side_raw = np.array(
+            [
+                [0.5, 1.0, 3.0, 0.5, 1.5, 0.0],
+                [0.0, 1.0, 4.0, 1.0, np.nan, 2.0],
+            ]
+        )
+        np.testing.assert_allclose(result.a_side_raw, expected_a_side_raw, equal_nan=True)
+        np.testing.assert_allclose(result.b_side_raw, expected_b_side_raw, equal_nan=True)
+        np.testing.assert_array_equal(np.argwhere(np.isnan(result.a_side_raw)), [[1, 5]])
+        np.testing.assert_array_equal(np.argwhere(np.isnan(result.b_side_raw)), [[1, 4]])
         np.testing.assert_allclose(result.a_side_delta_plus, rates_delta_plus[:, 0:6] / 60)
         np.testing.assert_allclose(result.a_side_delta_minus, rates_delta_minus[:, 0:6] / 60)
         np.testing.assert_allclose(result.b_side_delta_plus, rates_delta_plus[:, 10:16] / 60)
