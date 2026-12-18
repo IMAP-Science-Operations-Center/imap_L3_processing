@@ -8,3 +8,5 @@ imap_glows_l3c_sw-profile:
       `epoch_delta_minus`/`epoch_delta_plus`.
       Add new `mean_time` variable.
       Remove `lat_grid_delta` to support plotting.
+    - >-
+      Major version 3, Dec 18, 2026: Scale density to Sun-Earth distance.
