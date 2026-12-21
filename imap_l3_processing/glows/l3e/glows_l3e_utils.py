@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -196,9 +197,15 @@ def get_repoint_numbers_within_cr_window(
             * ONE_SECOND_IN_NANOSECONDS
         )
     )
-    repoint_starts = vectorized_date_conv(repointing_data["repoint_start_utc"])
-    repoint_ends = vectorized_date_conv(repointing_data["repoint_end_utc"])
-    repoint_ids = repointing_data["repoint_id"]
+    last_line = None
+    n_repoints = len(repointing_data["repoint_end_utc"])
+    if n_repoints:
+        last_utc = repointing_data["repoint_end_utc"][n_repoints - 1]
+        if isinstance(last_utc, float) and math.isnan(last_utc):
+            last_line = n_repoints - 1
+    repoint_starts = vectorized_date_conv(repointing_data["repoint_start_utc"][:last_line])
+    repoint_ends = vectorized_date_conv(repointing_data["repoint_end_utc"][:last_line])
+    repoint_ids = repointing_data["repoint_id"][:last_line]
 
     repoint_numbers = set()
     for i in range(len(repoint_ids)):
