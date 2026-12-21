@@ -393,7 +393,7 @@ proton_sw_velocity_gse:
   NAME: proton_sw_velocity_gse
   DATA_TYPE: CDF_REAL4
   FIELDNAM: Proton Solar Wind Velocity (GSE)
-  CATDESC: Solar wind proton bulk velocity vector in GSE coordinates
+  CATDESC: Solar wind proton bulk velocity vector in GSE coordinates (Earth frame)
   VAR_NOTES: >-
     Computed using the IMAP_GSE SPICE frame. Velocity is relative to Earth.
   DEPEND_0: epoch
@@ -415,7 +415,7 @@ proton_sw_velocity_gse_covariance:
   NAME: proton_sw_velocity_gse_covariance
   DATA_TYPE: CDF_REAL4
   FIELDNAM: Proton Solar Wind Velocity Covariance (GSE)
-  CATDESC: Covariance matrix in GSE coordinates
+  CATDESC: Covariance matrix in GSE coordinates (Earth frame)
   VAR_NOTES: >-
     Independent of observational reference frame.
     Standard errors given by the square root of the diagonal.
@@ -665,7 +665,7 @@ alpha_sw_velocity_gse:
   NAME: alpha_sw_velocity_gse
   DATA_TYPE: CDF_REAL4
   FIELDNAM: Alpha Solar Wind Velocity (GSE)
-  CATDESC: Solar wind alpha-particle bulk velocity vector in GSE coordinates
+  CATDESC: Solar wind alpha-particle bulk velocity vector in GSE coordinates (Earth frame)
   VAR_NOTES: >-
     Computed using the IMAP_GSE SPICE frame. Velocity is relative to Earth.
   DEPEND_0: epoch
@@ -687,7 +687,7 @@ alpha_sw_velocity_gse_covariance:
   NAME: alpha_sw_velocity_gse_covariance
   DATA_TYPE: CDF_REAL4
   FIELDNAM: Alpha Solar Wind Velocity Covariance (GSE)
-  CATDESC: Covariance matrix in GSE coordinates
+  CATDESC: Covariance matrix in GSE coordinates (Earth frame)
   VAR_NOTES: >-
     Independent of observational reference frame.
     Standard errors given by the square root of the diagonal.
