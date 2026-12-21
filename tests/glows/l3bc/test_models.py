@@ -196,8 +196,8 @@ class TestModels(CdfModelTestCase):
             plasma_speed_ecliptic_NCR=sentinel.plasma_speed_ecliptic_NCR,
             proton_density_ecliptic_NCR=sentinel.proton_density_ecliptic_NCR,
             N_CR=sentinel.N_CR,
-            cx_rate_unanchored=sentinel.cx_rate_unanchored,
-            ph_rate_unanchored=sentinel.ph_rate_unanchored,
+            cx_rate_ecliptic=sentinel.cx_rate_ecliptic,
+            ph_rate_ecliptic=sentinel.ph_rate_ecliptic,
             sum_rate_unanchored=sentinel.sum_rate_unanchored,
         )
 
@@ -225,8 +225,8 @@ class TestModels(CdfModelTestCase):
             "plasma_speed_ecliptic_NCR",
             "proton_density_ecliptic_NCR",
             "N_CR",
-            "cx_rate_unanchored",
-            "ph_rate_unanchored",
+            "cx_rate_ecliptic",
+            "ph_rate_ecliptic",
             "sum_rate_unanchored",
         ):
             with self.subTest(key=key):

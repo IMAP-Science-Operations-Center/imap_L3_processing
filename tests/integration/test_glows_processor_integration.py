@@ -523,8 +523,8 @@ class TestGlowsProcessorIntegration(unittest.TestCase):
                 np.testing.assert_array_equal(f["N_CR"][...], [13])
                 self.assertEqual(const.CDF_INT2.value, f["N_CR"].type())
                 for variable in (
-                    "cx_rate_unanchored",
-                    "ph_rate_unanchored",
+                    "cx_rate_ecliptic",
+                    "ph_rate_ecliptic",
                     "sum_rate_unanchored",
                 ):
                     with self.subTest(variable=variable):

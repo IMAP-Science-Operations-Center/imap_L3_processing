@@ -366,17 +366,17 @@ N_CR:
   FILLVAL: -32768
   SCALETYP: linear
   VAR_NOTES: >-
-    plasma_speed_ecliptic_NCR and proton_density_ecliptic_NCR are averaged
-    over this many CRs.
-cx_rate_unanchored:
-  NAME: cx_rate_unanchored
+    cx_rate_ecliptic, ph_rate_ecliptic, plasma_speed_ecliptic_NCR,
+    and proton_density_ecliptic_NCR are averaged over this many CRs.
+cx_rate_ecliptic:
+  NAME: cx_rate_ecliptic
   DATA_TYPE: CDF_FLOAT
-  CATDESC: Ecliptic charge exchange rate before anchoring to data
+  CATDESC: Ecliptic charge exchange rate, averaged over multiple CRs.
   DEPEND_0: epoch
   VAR_TYPE: data
   RECORD_VARYING: RV
   DISPLAY_TYPE: time_series
-  FIELDNAM: Ecliptic charge exchange rate
+  FIELDNAM: Ecliptic charge exchange rate, averaged
   FORMAT: F9.3
   LABLAXIS: Charge exchange rate
   UNITS: 1/s
@@ -386,15 +386,17 @@ cx_rate_unanchored:
   SCALETYP: linear
   SCALEMIN: 0
   SCALEMAX: 1.0e-6
-ph_rate_unanchored:
-  NAME: ph_rate_unanchored
+  VAR_NOTES: >-
+    Averaged over multiple Carrington rotations; see N_CR. Used for anchoring. From OMNI.
+ph_rate_ecliptic:
+  NAME: ph_rate_ecliptic
   DATA_TYPE: CDF_FLOAT
-  CATDESC: Ecliptic photionization rate before anchoring to data
+  CATDESC: Ecliptic photionization rate, averaged over multiple CRs.
   DEPEND_0: epoch
   VAR_TYPE: data
   RECORD_VARYING: RV
   DISPLAY_TYPE: time_series
-  FIELDNAM: Ecliptic photoionization rate
+  FIELDNAM: Ecliptic photoionization rate, averaged
   FORMAT: F9.3
   LABLAXIS: Photoionization rate
   UNITS: 1/s
@@ -404,6 +406,8 @@ ph_rate_unanchored:
   SCALETYP: linear
   SCALEMIN: 0
   SCALEMAX: 1.0e-6
+  VAR_NOTES: >-
+    Averaged over multiple Carrington rotations; see N_CR. Used for anchoring. From F10.7
 sum_rate_unanchored:
   NAME: sum_rate_unanchored
   DATA_TYPE: CDF_FLOAT
