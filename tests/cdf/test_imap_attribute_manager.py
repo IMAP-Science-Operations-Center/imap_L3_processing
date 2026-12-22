@@ -192,10 +192,7 @@ class TestImapCdfManager(TestCase):
         keys.update(yaml_data)
         for variable_key in keys:
             with self.subTest(variable_key):
-                try:
-                    attrs = self.base_manager.get_variable_attributes(variable_key)
-                except KeyError:
-                    continue
+                attrs = self.base_manager.get_variable_attributes(variable_key)
                 pointed_to_vars = [
                     (attr_name, attr_value)
                     for attr_name, attr_value in attrs.items()
