@@ -358,9 +358,9 @@ data_quality:
   <<: *per_priority
   NAME: data_quality
   VAR_TYPE: data
-  DISPLAY_TYPE: time_series
+  DISPLAY_TYPE: stack_plot
   SCALETYP: linear
-  CATDESC: "Data quality (0=good, 1=suspect)"
+  CATDESC: "Data Quality Flag per Priority (0=good, 1=suspect)"
   FIELDNAM: Data quality
   LABLAXIS: Data quality
   DATA_TYPE: CDF_UINT1

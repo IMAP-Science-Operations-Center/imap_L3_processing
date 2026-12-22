@@ -413,7 +413,7 @@ class CodiceLoL3aDirectEventDataProduct(CodiceLoDirectEventData, DataProduct):
     def __post_init__(self):
         self.priority_index = np.arange(CODICE_LO_L2_NUM_PRIORITIES)
         self.event_index = np.arange(self.mass_per_charge.shape[-1])
-        self.priority_index_label = self.priority_index.astype(str)
+        self.priority_index_label = np.char.mod("Priority %d", self.priority_index)
         self.event_index_label = self.event_index.astype(str)
         self.energy_bin_label = self.energy_bin.astype(str)
         self.spin_angle_bin_label = self.spin_angle_bin.astype(str)
