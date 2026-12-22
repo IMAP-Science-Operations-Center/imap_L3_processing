@@ -88,7 +88,7 @@ priority_index:
   NAME: priority_index
   CATDESC: Priority number where particle is observed
   FIELDNAM: Priority index
-  LABLAXIS: Priority n
+  LABLAXIS: Priority num.
   DATA_TYPE: CDF_UINT1
   UNITS: " "
   VALIDMIN: 0

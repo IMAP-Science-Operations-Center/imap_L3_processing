@@ -566,7 +566,7 @@ class TestModels(CdfModelTestCase):
         np.testing.assert_array_equal(direct_event.event_index, np.arange(len(event_num)))
         np.testing.assert_array_equal(
             direct_event.priority_index_label,
-            np.array(["0", "1", "2", "3", "4", "5", "6"]),
+            np.array([f"Priority {i}" for i in range(7)]),
         )
         np.testing.assert_array_equal(
             direct_event.event_index_label,
