@@ -141,7 +141,7 @@ class HitProcessorIntegration(unittest.TestCase):
         input_files = [
             get_test_data_path("hit/electron/imap_hit_l1b_standard-rates_20260601_v001.0003.cdf"),
             get_test_data_path(
-                "hit/electron/imap_hit_electron-intensity-factors_20260513_v001.csv"
+                "hit/electron/imap_hit_electron-intensity-factors_20260513_v002.csv"
             ),
         ]
         output_path = self._run_hit_l3_product(
@@ -167,14 +167,24 @@ class HitProcessorIntegration(unittest.TestCase):
                     "electron_intensity_b_side",
                     "electron_intensity_b_side_delta_plus",
                     "electron_intensity_b_side_delta_minus",
+                    "electron_intensity_raw_a_side",
+                    "electron_intensity_raw_b_side",
                     "hit_flags",
                 },
                 set(cdf.keys()),
             )
             a_side = cdf["electron_intensity_a_side"][...]
             b_side = cdf["electron_intensity_b_side"][...]
+            a_side_raw = cdf["electron_intensity_raw_a_side"][...]
+            b_side_raw = cdf["electron_intensity_raw_b_side"][...]
 
         self.assertEqual((1440, 6), a_side.shape)
         self.assertEqual((1440, 6), b_side.shape)
+        self.assertEqual((1440, 6), a_side_raw.shape)
+        self.assertEqual((1440, 6), b_side_raw.shape)
         np.testing.assert_array_equal(np.isfinite(a_side), np.full((1440, 6), True))
         np.testing.assert_array_equal(np.isfinite(b_side), np.full((1440, 6), True))
+        np.testing.assert_array_equal(np.isfinite(a_side_raw), np.full((1440, 6), True))
+        np.testing.assert_array_equal(np.isfinite(b_side_raw), np.full((1440, 6), True))
+        np.testing.assert_array_equal(a_side_raw >= a_side, np.full((1440, 6), True))
+        np.testing.assert_array_equal(b_side_raw >= b_side, np.full((1440, 6), True))

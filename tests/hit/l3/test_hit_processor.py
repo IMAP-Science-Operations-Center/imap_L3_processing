@@ -1156,7 +1156,8 @@ class TestHitProcessor(TestCase):
             b_side_rate_indices=np.arange(6, 12),
             delta_e_mev=np.array([0.5, 0.5, 1.0, 1.0, 2.0, 3.0]),
             geometry_factor_cm2_sr=np.ones(6),
-            background=np.zeros(6),
+            a_side_background=np.zeros(6),
+            b_side_background=np.zeros(6),
         )
         mock_fetch_dependencies.return_value = HitL3ElectronDependencies(
             ialirt_rates=HitL1bIalirtRates(
@@ -1175,6 +1176,8 @@ class TestHitProcessor(TestCase):
             b_side=np.arange(36, 48, dtype=float).reshape(2, 6),
             b_side_delta_plus=np.arange(48, 60, dtype=float).reshape(2, 6),
             b_side_delta_minus=np.arange(60, 72, dtype=float).reshape(2, 6),
+            a_side_raw=np.arange(72, 84, dtype=float).reshape(2, 6),
+            b_side_raw=np.arange(84, 96, dtype=float).reshape(2, 6),
         )
         mock_calculate_electron_intensities.return_value = intensities
 
@@ -1229,6 +1232,8 @@ class TestHitProcessor(TestCase):
         np.testing.assert_array_equal(
             saved_product.b_side_delta_minus, intensities.b_side_delta_minus
         )
+        np.testing.assert_array_equal(saved_product.a_side_raw, intensities.a_side_raw)
+        np.testing.assert_array_equal(saved_product.b_side_raw, intensities.b_side_raw)
         np.testing.assert_array_equal(
             saved_product.hit_flags,
             np.full(2, HitL3Flags.NONE, dtype=np.uint16),
@@ -1264,7 +1269,8 @@ class TestHitProcessor(TestCase):
             b_side_rate_indices=np.arange(6, 12),
             delta_e_mev=np.ones(6),
             geometry_factor_cm2_sr=np.ones(6),
-            background=np.zeros(6),
+            a_side_background=np.zeros(6),
+            b_side_background=np.zeros(6),
         )
         rates = np.zeros((2, 20))
         mock_fetch_dependencies.return_value = HitL3ElectronDependencies(
@@ -1283,6 +1289,8 @@ class TestHitProcessor(TestCase):
             b_side=np.zeros((2, 6)),
             b_side_delta_plus=np.zeros((2, 6)),
             b_side_delta_minus=np.zeros((2, 6)),
+            a_side_raw=np.zeros((2, 6)),
+            b_side_raw=np.zeros((2, 6)),
         )
 
         mock_processing_input_collection = Mock()

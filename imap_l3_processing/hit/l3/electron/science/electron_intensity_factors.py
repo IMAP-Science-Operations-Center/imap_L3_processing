@@ -10,7 +10,8 @@ EXPECTED_HEADER = (
     "IALIRT_Rate_B_side",
     "delta_E_MeV",
     "Gfavg_cm2_sr",
-    "b",
+    "b_A_side",
+    "b_B_side",
 )
 
 
@@ -20,7 +21,8 @@ class ElectronIntensityFactors:
     b_side_rate_indices: np.ndarray
     delta_e_mev: np.ndarray
     geometry_factor_cm2_sr: np.ndarray
-    background: np.ndarray
+    a_side_background: np.ndarray
+    b_side_background: np.ndarray
 
     @classmethod
     def from_file(cls, path: Path) -> "ElectronIntensityFactors":
@@ -40,7 +42,8 @@ class ElectronIntensityFactors:
             b_side_rate_indices=(columns[:, 1] - 1).astype(int),
             delta_e_mev=columns[:, 2],
             geometry_factor_cm2_sr=columns[:, 3],
-            background=columns[:, 4],
+            a_side_background=columns[:, 4],
+            b_side_background=columns[:, 5],
         )
 
     @property

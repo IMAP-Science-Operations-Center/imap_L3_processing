@@ -79,6 +79,8 @@ def _build_electron_data_product() -> HitElectronDataProduct:
         b_side=np.full((2, 6), 4.0),
         b_side_delta_plus=np.full((2, 6), 5.0),
         b_side_delta_minus=np.full((2, 6), 6.0),
+        a_side_raw=np.full((2, 6), 7.0),
+        b_side_raw=np.full((2, 6), 8.0),
         hit_flags=np.array([0, 4], dtype=np.uint16),
     )
 
@@ -102,9 +104,11 @@ class TestHitElectronDataProduct(TestCase):
             ("electron_intensity_b_side", product.b_side),
             ("electron_intensity_b_side_delta_plus", product.b_side_delta_plus),
             ("electron_intensity_b_side_delta_minus", product.b_side_delta_minus),
+            ("electron_intensity_raw_a_side", product.a_side_raw),
+            ("electron_intensity_raw_b_side", product.b_side_raw),
             ("hit_flags", product.hit_flags),
         ]
-        self.assertEqual(13, len(result))
+        self.assertEqual(15, len(result))
         for variable, (name, value) in zip(result, expected, strict=True):
             self.assertEqual(name, variable.name)
             np.testing.assert_array_equal(value, variable.value)
