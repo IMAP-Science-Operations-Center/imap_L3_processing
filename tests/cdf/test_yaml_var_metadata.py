@@ -7,6 +7,8 @@ import yaml
 
 from imap_l3_processing import cdf
 
+USES_MERGED_METADATA = ("hi", "lo", "ultra")
+
 
 class TestCdfUtils(TestCase):
     def setUp(self):
@@ -43,9 +45,8 @@ class TestCdfUtils(TestCase):
                 )
 
     def test_epoch(self):
-        map_inst = ("hi", "lo", "ultra")
         for filename, yaml_data in self.test_cases_file:
-            if filename.split("_")[1] in map_inst:
+            if filename.split("_")[1] in USES_MERGED_METADATA:
                 continue
             with self.subTest(filename):
                 self.assertIn("epoch", yaml_data.keys(), "no entry in file for 'epoch'")
@@ -196,9 +197,8 @@ class TestCdfUtils(TestCase):
                 "DELTA_MINUS_VAR",
             ]
 
-        map_inst = ("hi", "lo", "ultra")
         for filename, yaml_data, variable_key, variable in self.test_cases_variable:
-            if filename.split("_")[1] in map_inst:
+            if filename.split("_")[1] in USES_MERGED_METADATA:
                 continue
             with self.subTest(f"{filename}:{variable_key}"):
                 pointed_to_vars = [
