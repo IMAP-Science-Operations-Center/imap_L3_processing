@@ -14,6 +14,7 @@ l2_attr_manager.add_instrument_variable_attrs("enamaps", "l2-common")
 l2_attr_manager.add_instrument_variable_attrs("enamaps", "l2-rectangular")
 
 l3_attr_manager = ImapAttributeManager()
+l3_attr_manager.add_instrument_attrs("enamaps", "l3", "common")
 l3_attr_manager.add_instrument_attrs("hi", "l3", "map-descriptor")
 
 

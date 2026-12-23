@@ -1,6 +1,7 @@
 from pathlib import Path
 from unittest import TestCase
 
+import yaml
 from sammi.cdf_attribute_manager import CdfAttributeManager
 
 import imap_l3_processing
@@ -172,3 +173,44 @@ class TestImapCdfManager(TestCase):
         self.assertEqual(
             self.base_manager.get_global_attributes(), manager.get_global_attributes()
         )
+
+    def helper_attrs_that_point_to_another_var_actually_point_to_something(self, inst):
+        def _is_pointer_attr(attr: str) -> bool:
+            return attr.startswith(("DEPEND_", "LABL_PTR_", "DELTA_"))
+
+        common_variable_yaml = (
+            self.config_folder_path / "imap_enamaps_l3_common_variable_attrs.yaml"
+        )
+        instrument_variable_yaml = self.config_folder_path / f"imap_{inst}_l3_variable_attrs.yaml"
+        self.base_manager.load_variable_attributes(common_variable_yaml)
+        self.base_manager.load_variable_attributes(instrument_variable_yaml)
+        with open(common_variable_yaml) as f:
+            yaml_data = yaml.safe_load(f)
+        keys = set(yaml_data)
+        with open(instrument_variable_yaml) as f:
+            yaml_data = yaml.safe_load(f)
+        keys.update(yaml_data)
+        for variable_key in keys:
+            with self.subTest(variable_key):
+                attrs = self.base_manager.get_variable_attributes(variable_key)
+                pointed_to_vars = [
+                    (attr_name, attr_value)
+                    for attr_name, attr_value in attrs.items()
+                    if _is_pointer_attr(attr_name)
+                ]
+                for attr, pointed_to_var in pointed_to_vars:
+                    try:
+                        attrs = self.base_manager.get_variable_attributes(pointed_to_var)
+                    except KeyError:
+                        self.fail(
+                            f"\n{pointed_to_var} is the {attr} of {variable_key} but does not exist!",
+                        )
+
+    def test_lo_attrs_that_point_to_another_var_actually_point_to_something(self):
+        self.helper_attrs_that_point_to_another_var_actually_point_to_something("lo")
+
+    def test_hi_attrs_that_point_to_another_var_actually_point_to_something(self):
+        self.helper_attrs_that_point_to_another_var_actually_point_to_something("hi")
+
+    def test_ultra_attrs_that_point_to_another_var_actually_point_to_something(self):
+        self.helper_attrs_that_point_to_another_var_actually_point_to_something("ultra")
